@@ -1,0 +1,65 @@
+---
+import { siteConfig } from "../config/site.config";
+import CtaButton from "./CtaButton.astro";
+---
+
+{/*
+  Estado escondido é o padrão em HTML puro, antes de qualquer JavaScript —
+  evita flash visual. `inert` + `aria-hidden` tiram o link da sequência de
+  foco e da árvore de acessibilidade; `visibility`/`pointer-events` (CSS)
+  garantem que também não recebe clique. src/scripts/sticky-cta.ts remove
+  os quatro bloqueios juntos, de forma sincronizada, quando decide exibir a
+  barra. Em telas ≥1024px a barra não existe (display: none) — não é só
+  escondida, então nunca entra na sequência de foco em desktop.
+*/}
+<div id="sticky-mobile-cta" class="sticky-cta" inert aria-hidden="true">
+  <div class="container sticky-cta__inner">
+    <CtaButton location="mobile-sticky" label={siteConfig.cta.final} />
+  </div>
+</div>
+
+<style>
+  .sticky-cta {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    background: var(--color-offwhite-50);
+    border-top: 1px solid var(--color-hairline);
+    padding-block: var(--space-3);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .sticky-cta__inner {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sticky-cta :global(.cta-button) {
+    width: 100%;
+    max-width: 26rem;
+  }
+
+  .sticky-cta.is-visible {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sticky-cta {
+      transform: translateY(100%);
+      transition: transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .sticky-cta.is-visible {
+      transform: translateY(0);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .sticky-cta {
+      display: none;
+    }
+  }
+</style>

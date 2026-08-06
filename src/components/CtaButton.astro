@@ -1,0 +1,23 @@
+---
+import { siteConfig } from "../config/site.config";
+
+interface Props {
+  /** Localização do CTA para fins de registro de clique (ver src/scripts/analytics.ts). */
+  location: "header" | "hero" | "mobile-sticky" | "final-cta";
+  label: string;
+  variant?: "primary" | "compact";
+  class?: string;
+}
+
+const { location, label, variant = "primary", class: className } = Astro.props;
+---
+
+<a
+  href={siteConfig.channelUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-cta-location={location}
+  class:list={["cta-button", { "cta-button--compact": variant === "compact" }, className]}
+>
+  {label}
+</a>

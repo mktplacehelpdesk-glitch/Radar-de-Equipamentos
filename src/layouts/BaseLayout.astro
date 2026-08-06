@@ -1,0 +1,111 @@
+---
+import "../styles/global.css";
+import { siteConfig } from "../config/site.config";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import StickyMobileCta from "../components/StickyMobileCta.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const DEFAULT_TITLE = "Radar de Equipamentos | Checklists para equipamentos de obra";
+const DEFAULT_DESCRIPTION =
+  "Canal gratuito no WhatsApp com checklists e comparativos para avaliar equipamentos de obra antes de comprar, alugar ou adaptar.";
+
+const { title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION } = Astro.props;
+
+// Astro.site vem de SITE_URL_PRODUCAO (ver astro.config.mjs) — undefined em
+// dev local sem a variável configurada. Canonical/OG só existem quando há
+// uma URL de produção real; nada de placeholder.
+const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
+const ogImageURL = Astro.site ? new URL("/og-image.png", Astro.site).toString() : "/og-image.png";
+
+const organizationJsonLd = Astro.site
+  ? {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: Astro.site.toString(),
+      logo: new URL("/favicon-180.png", Astro.site).toString(),
+    }
+  : null;
+
+const websiteJsonLd = Astro.site
+  ? {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: siteConfig.name,
+      url: Astro.site.toString(),
+    }
+  : null;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalURL && <link rel="canonical" href={canonicalURL} />}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png" />
+
+    <link
+      rel="preload"
+      href="/fonts/IBMPlexSans-700-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/IBMPlexSans-700-latin-ext.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    {canonicalURL && <meta property="og:url" content={canonicalURL} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {
+      organizationJsonLd && (
+        <script type="application/ld+json" is:inline set:html={JSON.stringify(organizationJsonLd)} />
+      )
+    }
+    {
+      websiteJsonLd && (
+        <script type="application/ld+json" is:inline set:html={JSON.stringify(websiteJsonLd)} />
+      )
+    }
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Pular para o conteúdo</a>
+
+    <Header />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+    <StickyMobileCta />
+
+    <script>
+      import { initCtaTracking } from "../scripts/analytics";
+      import { initStickyMobileCta } from "../scripts/sticky-cta";
+
+      initCtaTracking();
+      initStickyMobileCta();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,559 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaButton from "../components/CtaButton.astro";
+import RadarMark from "../components/RadarMark.astro";
+import { siteConfig } from "../config/site.config";
+import { quadros } from "../content/quadros";
+import { faq } from "../content/faq";
+
+const problemas = [
+  "Equipamento que não serve na obra vira esforço manual, adaptação por conta própria ou retrabalho.",
+  "Custo que só aparece depois de comprar: instalação, adaptação, contrapeso, peça que falta.",
+  "Sem peça de reposição ou assistência por perto, uma quebra vira obra parada.",
+  "Comprar, alugar ou adaptar o que já tem: decidir errado sai caro nos três casos.",
+];
+
+const checklistMiniGrua = [
+  "Capacidade permitida conforme configuração e alcance — não é um número único e fixo.",
+  "Diferença entre comprimento do cabo e altura útil de elevação.",
+  "Tensão e tipo de rede elétrica compatível com o equipamento.",
+  "Condições de fixação, instalação e espaço necessário para giro.",
+  "Dispositivos de segurança, manual, documentação, garantia, peças e assistência disponíveis.",
+];
+
+const paraQuemE = [
+  "Decide comprar, alugar ou adaptar equipamento e não quer que a escolha vire problema depois.",
+  "Responde por prazo, equipe e orçamento na obra.",
+  "Prefere confirmar compatibilidade e suporte antes de fechar, não descobrir depois.",
+];
+
+const paraQuemNaoE = [
+  "Busca só cupom e promoção diária.",
+  "Quer só um link de compra, sem avaliar aplicação, limitações e suporte.",
+  "Espera promessa fácil de produtividade.",
+];
+
+const compromissos = [
+  "Conteúdo prático, pensado para quem decide no dia a dia.",
+  "Transparência sempre que houver link de afiliado.",
+  "Separação clara entre fato, especificação declarada pelo fabricante e análise do Radar.",
+  "Nenhuma promessa de desempenho ou segurança sem base técnica.",
+];
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="hero__grid" aria-hidden="true"></div>
+
+    <div class="container hero__inner">
+      <div class="hero__text prose-width">
+        <p class="eyebrow">Canal gratuito no WhatsApp para quem toca obra</p>
+        <h1>Antes de comprar, alugar ou adaptar, veja se o equipamento serve na sua obra.</h1>
+        <p class="hero__subheadline">
+          Checklists e comparativos para avaliar compatibilidade, custo total e risco de parada antes de decidir.
+        </p>
+
+        <div class="hero__cta-row">
+          <CtaButton location="hero" label={siteConfig.cta.primary} />
+          <a href="#exemplo-de-atualizacao" class="cta-link-secondary">{siteConfig.cta.secondary}</a>
+        </div>
+
+        <p class="hero__microcopy">
+          Canal gratuito. Outros seguidores não veem seu número.<br />
+          É um canal, não um grupo: somente a equipe do Radar publica.
+        </p>
+      </div>
+
+      <RadarMark size={340} animated class="hero__radar" />
+    </div>
+  </section>
+
+  <section class="section" id="problema">
+    <div class="container">
+      <h2 class="prose-width">O que atrapalha uma boa decisão</h2>
+      <ul class="problem-list prose-width">
+        {
+          problemas.map((item) => (
+            <li>
+              <span class="problem-list__marker" aria-hidden="true"></span>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--proof" id="exemplo-de-atualizacao">
+    <div class="container">
+      <h2 class="prose-width">Veja como o Radar analisa na prática</h2>
+      <p class="section-intro prose-width">
+        Uma prévia do tipo de análise que ajuda a avaliar aplicação, exigências e riscos antes de decidir. O mesmo
+        método vale para mini grua, gerador, betoneira, compressor e outros equipamentos.
+      </p>
+      <article class="post-preview prose-width">
+        <span class="tag">Checklist Radar</span>
+        <h3 class="post-preview__title">O que verificar antes de comprar uma mini grua</h3>
+        <ul class="post-preview__list">
+          {
+            checklistMiniGrua.map((item) => (
+              <li>
+                <span class="post-preview__check" aria-hidden="true">✓</span>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+        <p class="post-preview__caption">
+          Exemplo ilustrativo do formato de conteúdo do Radar. Confirme sempre os dados no manual, no anúncio ou
+          diretamente com o fabricante.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="o-que-entra-no-radar">
+    <div class="container">
+      <h2 class="prose-width">O que entra no Radar</h2>
+      <ul class="quadros-grid">
+        {
+          quadros.map((quadro, index) => (
+            <li class="quadro-card">
+              <span class="quadro-card__index">{String(index + 1).padStart(2, "0")}</span>
+              <h3>{quadro.nome}</h3>
+              <p>{quadro.descricao}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="para-quem-e">
+    <div class="container">
+      <h2 class="prose-width">Para quem é — e para quem não é</h2>
+      <div class="audience-grid">
+        <div class="audience-column">
+          <h3 class="audience-column__title audience-column__title--yes">É para quem</h3>
+          <ul>
+            {
+              paraQuemE.map((item) => (
+                <li>
+                  <span class="audience-icon audience-icon--yes" aria-hidden="true">✓</span>
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="audience-column">
+          <h3 class="audience-column__title">Não é para quem</h3>
+          <ul>
+            {
+              paraQuemNaoE.map((item) => (
+                <li>
+                  <span class="audience-icon" aria-hidden="true">✕</span>
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="compromisso-editorial">
+    <div class="container">
+      <h2 class="prose-width">Compromisso editorial</h2>
+      <ul class="commitment-list prose-width">
+        {
+          compromissos.map((item) => (
+            <li>
+              <span class="commitment-list__marker" aria-hidden="true"></span>
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="perguntas-frequentes">
+    <div class="container">
+      <h2 class="prose-width">Perguntas frequentes</h2>
+      <div class="faq-list prose-width">
+        {
+          faq.map((item) => (
+            <details class="faq-item">
+              <summary>{item.pergunta}</summary>
+              <p>{item.resposta}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--final" id="cta-final">
+    <div class="container final-cta__inner">
+      <h2 class="prose-width">Antes do próximo equipamento, confirme se ele serve na sua obra.</h2>
+      <CtaButton location="final-cta" label={siteConfig.cta.final} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--space-12) var(--space-8);
+    background: var(--color-offwhite-50);
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      padding-block: var(--space-12) var(--space-16);
+    }
+  }
+
+  /* Grade técnica: só entra a partir do desktop, e só na metade decorativa
+     (direita, atrás do radar) — nunca atrás da coluna de texto. No mobile a
+     hero fica limpa (off-white liso) para o texto de abertura não competir
+     com textura nenhuma. */
+  .hero__grid {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .hero__grid {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: linear-gradient(to right, var(--color-hairline) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-hairline) 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.4;
+      mask-image: linear-gradient(to right, transparent 0%, transparent 42%, black 68%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 42%, black 68%);
+    }
+  }
+
+  .hero__inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (min-width: 48rem) {
+    .hero__inner {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: var(--space-8);
+    }
+  }
+
+  .hero__text > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .hero__text .eyebrow {
+    margin-bottom: 0;
+  }
+
+  .hero__subheadline {
+    font-size: var(--text-lg);
+    color: var(--color-neutral-800);
+  }
+
+  .hero__cta-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 30rem) {
+    .hero__cta-row {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .hero__microcopy {
+    font-size: var(--text-sm);
+    color: var(--color-neutral-600);
+    line-height: 1.6;
+  }
+
+  /* Mobile: o radar decorativo some — não acrescenta informação e só
+     alongava a hero abaixo das microcopies. Desktop: volta a ser a
+     marca-d'água grande, ancorada na metade direita onde a grade técnica
+     também vive. */
+  .hero :global(.hero__radar) {
+    display: none;
+  }
+
+  @media (min-width: 48rem) {
+    .hero :global(.hero__radar) {
+      display: block;
+      width: 320px;
+      height: 320px;
+      margin: 0;
+      opacity: 0.55;
+      justify-self: end;
+    }
+  }
+
+  h2 {
+    margin-bottom: var(--space-6);
+  }
+
+  h2 + .section-intro {
+    margin-top: calc(var(--space-6) * -1 + var(--space-2));
+    margin-bottom: var(--space-6);
+    color: var(--color-neutral-800);
+  }
+
+  /* Seção de prova (exemplo prático): fundo levemente diferenciado das
+     seções explicativas ao redor, mesmo recurso já usado no CTA final —
+     ajuda a sinalizar "aqui está a demonstração", sem cor nova. */
+  .section--proof {
+    background: color-mix(in srgb, var(--color-offwhite-50) 60%, white);
+  }
+
+  /* Problema */
+  .problem-list {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .problem-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-size: var(--text-lg);
+  }
+
+  .problem-list__marker {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.6em;
+    background: var(--color-amber-500);
+    border-radius: 1px;
+  }
+
+  /* O que entra no Radar — mobile: lista editorial compacta (índice + título
+     + descrição em duas colunas, separada por hairline, sem caixa pesada).
+     Desktop (≥40rem): volta ao card com borda inteira, em grade. */
+  .quadros-grid {
+    display: block;
+  }
+
+  .quadro-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    padding-block: var(--space-4);
+    border: none;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .quadro-card:first-child {
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .quadro-card__index {
+    grid-row: 1 / span 2;
+    align-self: start;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-amber-700);
+  }
+
+  .quadro-card h3 {
+    grid-column: 2;
+  }
+
+  .quadro-card p {
+    grid-column: 2;
+    color: var(--color-neutral-600);
+  }
+
+  @media (min-width: 40rem) {
+    .quadros-grid {
+      display: grid;
+      gap: var(--space-6);
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .quadro-card {
+      display: block;
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+    }
+
+    .quadro-card__index {
+      display: block;
+      margin-bottom: var(--space-3);
+    }
+
+    .quadro-card h3 {
+      margin-bottom: var(--space-2);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .quadros-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Exemplo de atualização */
+  .post-preview {
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--space-8);
+    background: color-mix(in srgb, var(--color-offwhite-50) 60%, white);
+  }
+
+  .post-preview__title {
+    margin-top: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+
+  .post-preview__list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .post-preview__list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .post-preview__check {
+    flex-shrink: 0;
+    color: var(--color-whatsapp-green-dark);
+    font-weight: 700;
+  }
+
+  .post-preview__caption {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-hairline);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--color-neutral-600);
+  }
+
+  /* Para quem é / não é */
+  .audience-grid {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 48rem) {
+    .audience-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .audience-column__title {
+    margin-bottom: var(--space-4);
+  }
+
+  .audience-column ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .audience-column li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .audience-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-graphite-900);
+    border: 1.5px solid var(--color-hairline);
+  }
+
+  .audience-icon--yes {
+    color: var(--color-whatsapp-green-dark);
+    border-color: currentColor;
+  }
+
+  /* Compromisso editorial */
+  .commitment-list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .commitment-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .commitment-list__marker {
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.6em;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-amber-700);
+  }
+
+  /* FAQ */
+  .faq-list {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .faq-item {
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .faq-item p {
+    margin-top: var(--space-3);
+    color: var(--color-neutral-600);
+  }
+
+  /* CTA final */
+  .section--final {
+    background: color-mix(in srgb, var(--color-offwhite-50) 60%, white);
+  }
+
+  .final-cta__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  .final-cta__inner h2 {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import { siteConfig } from "../config/site.config";
+---
+
+<footer class="site-footer">
+  <div class="container prose-width site-footer__inner">
+    <p>
+      Alguns conteúdos podem conter links de afiliado. O Radar pode receber comissão por compras elegíveis, sem
+      alteração do preço para o comprador.
+    </p>
+    <p>
+      Especificações técnicas devem ser confirmadas no anúncio, manual ou diretamente com o fabricante. O conteúdo
+      do Radar é informativo e não substitui orientação técnica profissional quando ela for necessária.
+    </p>
+    <p class="site-footer__copyright">© 2026 {siteConfig.name}.</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-hairline);
+    padding-block: var(--space-8);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .site-footer p {
+    font-size: var(--text-sm);
+    color: var(--color-neutral-600);
+    line-height: 1.6;
+  }
+
+  .site-footer__copyright {
+    color: var(--color-graphite-900);
+    font-weight: 500;
+  }
+</style>
