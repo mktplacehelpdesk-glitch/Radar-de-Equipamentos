@@ -1,3 +1,5 @@
+import { privacyNotice } from "../config/site.config";
+
 export interface FaqItem {
   pergunta: string;
   resposta: string;
@@ -6,32 +8,36 @@ export interface FaqItem {
 /** Fonte única do FAQ visível na página (SPEC.md, seção 6 e 12 — sem JSON-LD FAQPage). */
 export const faq: FaqItem[] = [
   {
-    pergunta: "O canal é gratuito?",
-    resposta: "Sim. Seguir o Radar de Equipamentos no WhatsApp não tem nenhum custo.",
+    pergunta: "É realmente gratuito?",
+    resposta: "Sim. Você não paga para entrar nem para permanecer no grupo.",
   },
   {
-    pergunta: "É um grupo? Vou receber muitas mensagens?",
+    pergunta: "Quem pode enviar mensagens?",
     resposta:
-      "Não. É um canal de transmissão: só a equipe do Radar publica, e você não vê nem recebe mensagens de outros seguidores. As notificações são controladas direto nas configurações do canal, como em qualquer canal do WhatsApp.",
+      "Somente os administradores publicam. O grupo foi criado para receber achados e análises curtas, não conversa paralela.",
+  },
+  {
+    pergunta: "Quantas mensagens vou receber?",
+    resposta:
+      "Não publicamos apenas para preencher calendário. Entram ofertas e achados que mereçam atenção. Você também pode silenciar as notificações quando quiser.",
+  },
+  {
+    pergunta: "As ofertas são exclusivas?",
+    resposta:
+      "Não prometemos exclusividade quando ela não existe. O valor do Radar está em encontrar, selecionar e explicar rapidamente a oportunidade. Preço, frete e estoque podem mudar.",
+  },
+  {
+    pergunta: "O Radar vende os equipamentos?",
+    resposta:
+      "Não. A compra é feita diretamente na loja ou marketplace indicado. Pagamento, entrega, garantia e suporte são responsabilidade do vendedor escolhido.",
+  },
+  {
+    pergunta: "Os links são de afiliado?",
+    resposta:
+      "Alguns podem ser. O Radar pode receber comissão por compras elegíveis, sem alterar o preço para o comprador. Esse tipo de link é sempre identificado.",
   },
   {
     pergunta: "Meu número fica visível?",
-    resposta:
-      "Seu número não fica visível para outros seguidores. Administradores que já têm você salvo nos contatos podem ver seu perfil e número.",
-  },
-  {
-    pergunta: "O Radar publica apenas ofertas?",
-    resposta:
-      "Não. A curadoria prioriza contexto, comparativos e critérios de decisão. Produtos aparecem quando fazem sentido nesse contexto — não como lista contínua de ofertas.",
-  },
-  {
-    pergunta: "Com que frequência vocês publicam?",
-    resposta:
-      "Inicialmente, três vezes por semana — segundas, quartas e sextas. Conteúdos extras entram fora desse ritmo apenas quando surge alguma novidade realmente relevante para quem segue o canal.",
-  },
-  {
-    pergunta: "O canal vende equipamentos?",
-    resposta:
-      "Não. O Radar não realiza a venda dos equipamentos. Alguns conteúdos podem indicar links de terceiros ou afiliados, sempre identificados. Compra, pagamento, entrega e garantia são tratados na plataforma ou com o vendedor responsável.",
+    resposta: privacyNotice,
   },
 ];

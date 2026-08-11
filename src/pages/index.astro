@@ -1,43 +1,57 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CtaButton from "../components/CtaButton.astro";
-import RadarMark from "../components/RadarMark.astro";
-import { siteConfig } from "../config/site.config";
-import { quadros } from "../content/quadros";
+import GroupPreview from "../components/GroupPreview.astro";
+import { siteConfig, privacyNotice } from "../config/site.config";
+import { raioXPassos } from "../content/raio-x";
 import { faq } from "../content/faq";
 
-const problemas = [
-  "Equipamento que não serve na obra vira esforço manual, adaptação por conta própria ou retrabalho.",
-  "Custo que só aparece depois de comprar: instalação, adaptação, contrapeso, peça que falta.",
-  "Sem peça de reposição ou assistência por perto, uma quebra vira obra parada.",
-  "Comprar, alugar ou adaptar o que já tem: decidir errado sai caro nos três casos.",
+const provasRapidas = [
+  "Achados encontrados em lojas e marketplaces",
+  "Aplicação e alerta de compra antes do link",
+  "Somente administradores publicam",
 ];
 
-const checklistMiniGrua = [
-  "Capacidade permitida conforme configuração e alcance — não é um número único e fixo.",
-  "Diferença entre comprimento do cabo e altura útil de elevação.",
-  "Tensão e tipo de rede elétrica compatível com o equipamento.",
-  "Condições de fixação, instalação e espaço necessário para giro.",
-  "Dispositivos de segurança, manual, documentação, garantia, peças e assistência disponíveis.",
+const agitacaoBlocos = [
+  { chamada: "220 V", pergunta: "Mas qual é o tipo de rede exigida?" },
+  { chamada: "30 metros", pergunta: "É comprimento do cabo ou altura útil?" },
+  { chamada: "Até 1.000 kg", pergunta: "Em qual posição e configuração?" },
+  { chamada: "Pronto para usar", pergunta: "O que ainda precisa ser instalado ou comprado?" },
+];
+
+const recebeBlocos = [
+  {
+    titulo: "Ofertas que merecem atenção",
+    descricao: "Equipamento, condição encontrada e link para consultar antes que preço ou estoque mudem.",
+  },
+  {
+    titulo: "Equipamentos que muita obra descobre tarde",
+    descricao:
+      "Mini gruas, guinchos, plataformas, ferramentas e outras soluções compactas que podem dar mais estrutura à operação.",
+  },
+  {
+    titulo: "Alertas antes da compra",
+    descricao: "Voltagem, capacidade, instalação, acessórios, garantia e outros detalhes que mudam completamente a decisão.",
+  },
+  {
+    titulo: "Comparativos rápidos",
+    descricao: "O que muda entre modelos parecidos e quando comprar, alugar ou continuar pesquisando.",
+  },
 ];
 
 const paraQuemE = [
-  "Decide comprar, alugar ou adaptar equipamento e não quer que a escolha vire problema depois.",
-  "Responde por prazo, equipe e orçamento na obra.",
-  "Prefere confirmar compatibilidade e suporte antes de fechar, não descobrir depois.",
+  "Quem responde por prazo, equipe e orçamento.",
+  "Quem compra, aluga ou indica equipamentos.",
+  "Quem trabalha com equipe enxuta.",
+  "Quem quer encontrar soluções compactas sem abrir centenas de anúncios.",
+  "Quem prefere confirmar os detalhes antes de descobrir o problema depois.",
 ];
 
 const paraQuemNaoE = [
-  "Busca só cupom e promoção diária.",
-  "Quer só um link de compra, sem avaliar aplicação, limitações e suporte.",
-  "Espera promessa fácil de produtividade.",
-];
-
-const compromissos = [
-  "Conteúdo prático, pensado para quem decide no dia a dia.",
-  "Transparência sempre que houver link de afiliado.",
-  "Separação clara entre fato, especificação declarada pelo fabricante e análise do Radar.",
-  "Nenhuma promessa de desempenho ou segurança sem base técnica.",
+  "Quem procura decoração ou bricolagem doméstica.",
+  "Quem quer promoção aleatória de qualquer categoria.",
+  "Quem espera recomendação irresponsável ou promessa milagrosa.",
+  "Quem quer conversar, divulgar serviço ou vender dentro do grupo.",
 ];
 ---
 
@@ -47,81 +61,105 @@ const compromissos = [
 
     <div class="container hero__inner">
       <div class="hero__text prose-width">
-        <p class="eyebrow">Canal gratuito no WhatsApp para quem toca obra</p>
-        <h1>Antes de comprar, alugar ou adaptar, veja se o equipamento serve na sua obra.</h1>
+        <p class="eyebrow">Grupo gratuito no WhatsApp para quem toca obra</p>
+        <h1>Pare de perder tempo caçando equipamento — e dinheiro comprando o modelo errado.</h1>
         <p class="hero__subheadline">
-          Checklists e comparativos para avaliar compatibilidade, custo total e risco de parada antes de decidir.
+          Entre no Radar e receba ofertas selecionadas de mini gruas, guinchos, andaimes elétricos, ferramentas e
+          outros equipamentos de obra. Antes do link, você vê onde faz sentido usar, o que precisa conferir e qual
+          detalhe pode transformar uma "oferta" em dor de cabeça.
         </p>
 
+        <ul class="hero__provas">
+          {provasRapidas.map((item) => <li>{item}</li>)}
+        </ul>
+
         <div class="hero__cta-row">
-          <CtaButton location="hero" label={siteConfig.cta.primary} />
-          <a href="#exemplo-de-atualizacao" class="cta-link-secondary">{siteConfig.cta.secondary}</a>
+          <CtaButton location="hero" label={siteConfig.cta.hero} />
         </div>
 
         <p class="hero__microcopy">
-          Canal gratuito. Outros seguidores não veem seu número.<br />
-          É um canal, não um grupo: somente a equipe do Radar publica.
+          Grátis. Sem cadastro. Você pode silenciar ou sair quando quiser.<br />
+          {privacyNotice}
         </p>
       </div>
 
-      <RadarMark size={340} animated class="hero__radar" />
+      <GroupPreview variant="teaser" class="hero__preview" />
     </div>
   </section>
 
-  <section class="section" id="problema">
+  <section class="section" id="agitacao">
     <div class="container">
-      <h2 class="prose-width">O que atrapalha uma boa decisão</h2>
-      <ul class="problem-list prose-width">
+      <p class="eyebrow">O preço não conta a história toda</p>
+      <h2 class="prose-width">O "barato" que não serve é só um prejuízo com frete.</h2>
+      <p class="section-intro prose-width">
+        O anúncio destaca "até 1.000 kg", "220 V" ou "30 metros". Mas a decisão pode depender do que quase nunca
+        recebe o mesmo destaque: capacidade por configuração, número de fases, altura útil, fixação, contrapeso,
+        itens inclusos, peças e assistência.
+      </p>
+      <p class="section-intro prose-width">
+        Descobrir isso depois que o equipamento chegou custa mais do que alguns minutos de comparação.
+      </p>
+
+      <ul class="agitacao-grid">
         {
-          problemas.map((item) => (
-            <li>
-              <span class="problem-list__marker" aria-hidden="true"></span>
-              {item}
+          agitacaoBlocos.map((bloco) => (
+            <li class="agitacao-card">
+              <span class="agitacao-card__chamada">{bloco.chamada}</span>
+              <p>{bloco.pergunta}</p>
             </li>
           ))
         }
       </ul>
-    </div>
-  </section>
 
-  <section class="section section--proof" id="exemplo-de-atualizacao">
-    <div class="container">
-      <h2 class="prose-width">Veja como o Radar analisa na prática</h2>
-      <p class="section-intro prose-width">
-        Uma prévia do tipo de análise que ajuda a avaliar aplicação, exigências e riscos antes de decidir. O mesmo
-        método vale para mini grua, gerador, betoneira, compressor e outros equipamentos.
+      <p class="section-closing prose-width">
+        Preço baixo não salva compra errada. É por isso que o Radar não joga link solto.
       </p>
-      <article class="post-preview prose-width">
-        <span class="tag">Checklist Radar</span>
-        <h3 class="post-preview__title">O que verificar antes de comprar uma mini grua</h3>
-        <ul class="post-preview__list">
-          {
-            checklistMiniGrua.map((item) => (
-              <li>
-                <span class="post-preview__check" aria-hidden="true">✓</span>
-                {item}
-              </li>
-            ))
-          }
-        </ul>
-        <p class="post-preview__caption">
-          Exemplo ilustrativo do formato de conteúdo do Radar. Confirme sempre os dados no manual, no anúncio ou
-          diretamente com o fabricante.
-        </p>
-      </article>
     </div>
   </section>
 
-  <section class="section" id="o-que-entra-no-radar">
+  <section class="section" id="mecanismo">
     <div class="container">
-      <h2 class="prose-width">O que entra no Radar</h2>
-      <ul class="quadros-grid">
+      <p class="eyebrow">Raio-X Radar</p>
+      <h2 class="prose-width">Aqui, o link vem depois do que interessa.</h2>
+      <p class="section-intro prose-width">
+        Cada achado é apresentado em quatro partes para você entender rapidamente se merece abrir, ignorar ou
+        pesquisar melhor.
+      </p>
+
+      <ol class="raio-x-grid">
         {
-          quadros.map((quadro, index) => (
-            <li class="quadro-card">
-              <span class="quadro-card__index">{String(index + 1).padStart(2, "0")}</span>
-              <h3>{quadro.nome}</h3>
-              <p>{quadro.descricao}</p>
+          raioXPassos.map((passo) => (
+            <li class="raio-x-card">
+              <span class="raio-x-card__numero">{passo.numero}</span>
+              <h3>{passo.titulo}</h3>
+              <p>{passo.descricao}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="section-closing prose-width">
+        Você continua decidindo. O Radar reduz a chance de você decidir no escuro.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--proof" id="demonstracao">
+    <div class="container">
+      <h2 class="prose-width">Veja como uma oferta chega no grupo.</h2>
+      <GroupPreview variant="full" />
+    </div>
+  </section>
+
+  <section class="section" id="o-que-voce-recebe">
+    <div class="container">
+      <h2 class="prose-width">O que passa a aparecer no seu WhatsApp.</h2>
+      <ul class="recebe-grid">
+        {
+          recebeBlocos.map((bloco) => (
+            <li class="recebe-card">
+              <h3>{bloco.titulo}</h3>
+              <p>{bloco.descricao}</p>
             </li>
           ))
         }
@@ -131,10 +169,10 @@ const compromissos = [
 
   <section class="section" id="para-quem-e">
     <div class="container">
-      <h2 class="prose-width">Para quem é — e para quem não é</h2>
+      <h2 class="prose-width">Este grupo é para quem o prejuízo da compra errada cai no próprio colo.</h2>
       <div class="audience-grid">
         <div class="audience-column">
-          <h3 class="audience-column__title audience-column__title--yes">É para quem</h3>
+          <h3 class="audience-column__title audience-column__title--yes">É para</h3>
           <ul>
             {
               paraQuemE.map((item) => (
@@ -147,7 +185,7 @@ const compromissos = [
           </ul>
         </div>
         <div class="audience-column">
-          <h3 class="audience-column__title">Não é para quem</h3>
+          <h3 class="audience-column__title">Não é para</h3>
           <ul>
             {
               paraQuemNaoE.map((item) => (
@@ -163,19 +201,21 @@ const compromissos = [
     </div>
   </section>
 
-  <section class="section" id="compromisso-editorial">
-    <div class="container">
-      <h2 class="prose-width">Compromisso editorial</h2>
-      <ul class="commitment-list prose-width">
-        {
-          compromissos.map((item) => (
-            <li>
-              <span class="commitment-list__marker" aria-hidden="true"></span>
-              {item}
-            </li>
-          ))
-        }
-      </ul>
+  <section class="section section--proof" id="anti-spam">
+    <div class="container prose-width">
+      <h2>"Mais um grupo para lotar meu WhatsApp?" Não.</h2>
+      <p class="section-intro">
+        Somente os administradores publicam. Nada de corrente, "bom dia" ou conversa paralela.
+      </p>
+      <p class="section-intro">
+        Você recebe os achados, abre apenas o que interessa e pode silenciar ou sair quando quiser.
+      </p>
+      <p class="section-intro">
+        Nenhum pagamento é feito dentro do grupo. A compra acontece diretamente na loja ou marketplace indicado.
+        Alguns links podem gerar comissão ao Radar, sem alterar o preço para o comprador — quando isso acontecer, o
+        conteúdo é identificado.
+      </p>
+      <CtaButton location="mid-page" label={siteConfig.cta.midPage} />
     </div>
   </section>
 
@@ -197,8 +237,13 @@ const compromissos = [
 
   <section class="section section--final" id="cta-final">
     <div class="container final-cta__inner">
-      <h2 class="prose-width">Antes do próximo equipamento, confirme se ele serve na sua obra.</h2>
+      <p class="eyebrow">Entre antes da próxima compra</p>
+      <h2 class="prose-width">A oferta pode acabar. A compra errada fica.</h2>
+      <p class="section-intro prose-width">
+        Entre gratuitamente no Radar e receba os próximos achados com aplicação, alerta e contexto antes do link.
+      </p>
       <CtaButton location="final-cta" label={siteConfig.cta.final} />
+      <p class="hero__microcopy">Só administradores publicam. Você pode silenciar ou sair quando quiser.</p>
     </div>
   </section>
 </BaseLayout>
@@ -207,7 +252,7 @@ const compromissos = [
   .hero {
     position: relative;
     overflow: hidden;
-    padding-block: var(--space-12) var(--space-8);
+    padding-block: var(--space-6) var(--space-8);
     background: var(--color-offwhite-50);
   }
 
@@ -218,7 +263,7 @@ const compromissos = [
   }
 
   /* Grade técnica: só entra a partir do desktop, e só na metade decorativa
-     (direita, atrás do radar) — nunca atrás da coluna de texto. No mobile a
+     (direita, atrás da prévia), nunca atrás da coluna de texto. No mobile a
      hero fica limpa (off-white liso) para o texto de abertura não competir
      com textura nenhuma. */
   .hero__grid {
@@ -245,7 +290,7 @@ const compromissos = [
     z-index: 1;
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 58rem) {
     .hero__inner {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -255,7 +300,13 @@ const compromissos = [
   }
 
   .hero__text > * + * {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  @media (min-width: 30rem) {
+    .hero__text > * + * {
+      margin-top: var(--space-4);
+    }
   }
 
   .hero__text .eyebrow {
@@ -267,18 +318,41 @@ const compromissos = [
     color: var(--color-neutral-800);
   }
 
+  .hero__provas {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  @media (min-width: 30rem) {
+    .hero__provas {
+      gap: var(--space-2);
+    }
+  }
+
+  .hero__provas li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-neutral-800);
+  }
+
+  .hero__provas li::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.45em;
+    background: var(--color-amber-500);
+    border-radius: 1px;
+  }
+
   .hero__cta-row {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
-  }
-
-  @media (min-width: 30rem) {
-    .hero__cta-row {
-      flex-direction: row;
-      align-items: center;
-    }
   }
 
   .hero__microcopy {
@@ -287,21 +361,15 @@ const compromissos = [
     line-height: 1.6;
   }
 
-  /* Mobile: o radar decorativo some — não acrescenta informação e só
-     alongava a hero abaixo das microcopies. Desktop: volta a ser a
-     marca-d'água grande, ancorada na metade direita onde a grade técnica
-     também vive. */
-  .hero :global(.hero__radar) {
-    display: none;
+  /* Prévia de publicação: no mobile aparece logo após CTA/microcopy, em
+     fluxo normal do documento. No desktop, vira a coluna ao lado da copy. */
+  .hero :global(.hero__preview) {
+    margin-top: var(--space-6);
   }
 
-  @media (min-width: 48rem) {
-    .hero :global(.hero__radar) {
-      display: block;
-      width: 320px;
-      height: 320px;
-      margin: 0;
-      opacity: 0.55;
+  @media (min-width: 58rem) {
+    .hero :global(.hero__preview) {
+      margin-top: 0;
       justify-self: end;
     }
   }
@@ -310,145 +378,135 @@ const compromissos = [
     margin-bottom: var(--space-6);
   }
 
+  .eyebrow + h2 {
+    margin-top: var(--space-2);
+  }
+
   h2 + .section-intro {
     margin-top: calc(var(--space-6) * -1 + var(--space-2));
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-4);
     color: var(--color-neutral-800);
   }
 
-  /* Seção de prova (exemplo prático): fundo levemente diferenciado das
-     seções explicativas ao redor, mesmo recurso já usado no CTA final —
-     ajuda a sinalizar "aqui está a demonstração", sem cor nova. */
+  .section-intro + .section-intro {
+    margin-top: var(--space-1);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-closing {
+    margin-top: var(--space-6);
+    font-weight: 700;
+  }
+
+  /* Seções com fundo levemente diferenciado (prova/demonstração), mesmo
+     recurso já usado no CTA final — ajuda a sinalizar "aqui está a
+     demonstração", sem cor nova. */
   .section--proof {
     background: color-mix(in srgb, var(--color-offwhite-50) 60%, white);
   }
 
-  /* Problema */
-  .problem-list {
+  /* Agitação */
+  .agitacao-grid {
     display: grid;
     gap: var(--space-4);
-  }
-
-  .problem-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    font-size: var(--text-lg);
-  }
-
-  .problem-list__marker {
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-top: 0.6em;
-    background: var(--color-amber-500);
-    border-radius: 1px;
-  }
-
-  /* O que entra no Radar — mobile: lista editorial compacta (índice + título
-     + descrição em duas colunas, separada por hairline, sem caixa pesada).
-     Desktop (≥40rem): volta ao card com borda inteira, em grade. */
-  .quadros-grid {
-    display: block;
-  }
-
-  .quadro-card {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: var(--space-3);
-    row-gap: var(--space-1);
-    padding-block: var(--space-4);
-    border: none;
-    border-bottom: 1px solid var(--color-hairline);
-  }
-
-  .quadro-card:first-child {
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  .quadro-card__index {
-    grid-row: 1 / span 2;
-    align-self: start;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    color: var(--color-amber-700);
-  }
-
-  .quadro-card h3 {
-    grid-column: 2;
-  }
-
-  .quadro-card p {
-    grid-column: 2;
-    color: var(--color-neutral-600);
+    margin-top: var(--space-2);
   }
 
   @media (min-width: 40rem) {
-    .quadros-grid {
-      display: grid;
-      gap: var(--space-6);
+    .agitacao-grid {
       grid-template-columns: repeat(2, 1fr);
-    }
-
-    .quadro-card {
-      display: block;
-      border: 1px solid var(--color-hairline);
-      border-radius: var(--radius-md);
-      padding: var(--space-6);
-    }
-
-    .quadro-card__index {
-      display: block;
-      margin-bottom: var(--space-3);
-    }
-
-    .quadro-card h3 {
-      margin-bottom: var(--space-2);
     }
   }
 
   @media (min-width: 64rem) {
-    .quadros-grid {
-      grid-template-columns: repeat(3, 1fr);
+    .agitacao-grid {
+      grid-template-columns: repeat(4, 1fr);
     }
   }
 
-  /* Exemplo de atualização */
-  .post-preview {
+  .agitacao-card {
     border: 1px solid var(--color-hairline);
     border-radius: var(--radius-md);
-    padding: var(--space-8);
-    background: color-mix(in srgb, var(--color-offwhite-50) 60%, white);
-  }
-
-  .post-preview__title {
-    margin-top: var(--space-3);
-    margin-bottom: var(--space-6);
-  }
-
-  .post-preview__list {
+    padding: var(--space-4);
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-2);
   }
 
-  .post-preview__list li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
+  .agitacao-card__chamada {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-lg);
+    color: var(--color-graphite-900);
   }
 
-  .post-preview__check {
-    flex-shrink: 0;
-    color: var(--color-whatsapp-green-dark);
-    font-weight: 700;
+  .agitacao-card p {
+    color: var(--color-neutral-600);
   }
 
-  .post-preview__caption {
-    margin-top: var(--space-6);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-hairline);
+  /* Raio-X Radar */
+  .raio-x-grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 40rem) {
+    .raio-x-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .raio-x-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .raio-x-card {
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-md);
+    padding: var(--space-6);
+  }
+
+  .raio-x-card__numero {
+    display: block;
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
-    font-style: italic;
+    color: var(--color-amber-700);
+    margin-bottom: var(--space-3);
+  }
+
+  .raio-x-card h3 {
+    margin-bottom: var(--space-2);
+  }
+
+  .raio-x-card p {
+    color: var(--color-neutral-600);
+  }
+
+  /* O que você recebe */
+  .recebe-grid {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 40rem) {
+    .recebe-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .recebe-card {
+    border-bottom: 1px solid var(--color-hairline);
+    padding-block: var(--space-4);
+  }
+
+  .recebe-card h3 {
+    margin-bottom: var(--space-2);
+  }
+
+  .recebe-card p {
     color: var(--color-neutral-600);
   }
 
@@ -456,6 +514,7 @@ const compromissos = [
   .audience-grid {
     display: grid;
     gap: var(--space-8);
+    margin-top: var(--space-2);
   }
 
   @media (min-width: 48rem) {
@@ -498,31 +557,16 @@ const compromissos = [
     border-color: currentColor;
   }
 
-  /* Compromisso editorial */
-  .commitment-list {
-    display: grid;
-    gap: var(--space-3);
-  }
-
-  .commitment-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-  }
-
-  .commitment-list__marker {
-    flex-shrink: 0;
-    width: 0.5rem;
-    height: 0.5rem;
-    margin-top: 0.6em;
-    border-radius: 50%;
-    border: 1.5px solid var(--color-amber-700);
+  /* Anti-spam */
+  #anti-spam .cta-button {
+    margin-top: var(--space-2);
   }
 
   /* FAQ */
   .faq-list {
     display: grid;
     gap: var(--space-3);
+    margin-top: var(--space-2);
   }
 
   .faq-item {
@@ -550,10 +594,18 @@ const compromissos = [
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-6);
+    gap: var(--space-4);
   }
 
   .final-cta__inner h2 {
     margin-bottom: 0;
+  }
+
+  .final-cta__inner .section-intro {
+    margin-bottom: 0;
+  }
+
+  .final-cta__inner .hero__microcopy {
+    margin-top: 0;
   }
 </style>

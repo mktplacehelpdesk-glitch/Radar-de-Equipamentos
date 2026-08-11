@@ -1,0 +1,160 @@
+---
+/**
+ * Prévia visual de uma publicação do grupo — conteúdo de exemplo, não uma
+ * captura real (não existe captura real disponível no repositório). Duas
+ * variantes: "teaser" (compacta, ao lado/abaixo do CTA da hero) e "full"
+ * (card completo, seção de demonstração), reaproveitando o mesmo conteúdo
+ * para não duplicar a manutenção do texto de exemplo.
+ */
+interface Props {
+  variant?: "teaser" | "full";
+  id?: string;
+  class?: string;
+}
+
+const { variant = "full", id, class: className } = Astro.props;
+
+const olhoVivo = [
+  "Em qual configuração vale a capacidade anunciada?",
+  "Os 30 metros são de cabo ou altura útil?",
+  "Qual é o número de fases e a exigência elétrica?",
+  "Como deve ser feita a fixação?",
+  "O que acompanha o equipamento?",
+  "Existem peças, garantia e assistência?",
+];
+---
+
+<figure id={id} class:list={["group-preview", `group-preview--${variant}`, className]}>
+  <div class="group-preview__bubble">
+    <span class="tag">Achado no Radar</span>
+    {/* Não é <h3>: o card é um mock de publicação, não estrutura da página — usá-lo como heading pularia
+       de h1 (hero) direto para h3 quando a variante "teaser" aparece antes de qualquer h2. */}
+    <p class="group-preview__title">Mini grua elétrica</p>
+    <p class="group-preview__achado">
+      O anúncio analisado informa capacidade de até 1.000 kg, alimentação 220 V e cabo de aço de 30 metros.
+    </p>
+
+    {
+      variant === "full" && (
+        <>
+          <div class="group-preview__block">
+            <p class="group-preview__label">Por que entrou no Radar</p>
+            <p>
+              Pode ser uma alternativa compacta quando a movimentação vertical de materiais está tirando parte da
+              equipe da execução da obra.
+            </p>
+          </div>
+
+          <div class="group-preview__block">
+            <p class="group-preview__label">Olho vivo antes da compra</p>
+            <ul class="group-preview__list">
+              {olhoVivo.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="group-preview__block">
+            <p class="group-preview__label">Condição atual</p>
+            <p>Confira preço, frete, estoque e especificações diretamente no anúncio.</p>
+          </div>
+        </>
+      )
+    }
+
+    {
+      variant === "teaser" && (
+        <p class="group-preview__teaser-hint">+ Olho vivo e condição atual, logo abaixo ↓</p>
+      )
+    }
+  </div>
+
+  {
+    variant === "full" && (
+      <figcaption class="group-preview__caption">
+        Exemplo do formato de publicação. Não representa uma condição comercial ativa. Confirme sempre os dados no
+        anúncio, manual ou fabricante.
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .group-preview {
+    margin: 0;
+    max-width: 26rem;
+  }
+
+  .group-preview__bubble {
+    background: #ffffff;
+    border: 1px solid var(--color-hairline);
+    border-left: 3px solid var(--color-whatsapp-green-dark);
+    border-radius: var(--radius-md);
+    padding: var(--space-6);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .group-preview--teaser .group-preview__bubble {
+    padding: var(--space-4) var(--space-6);
+  }
+
+  .group-preview__title {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .group-preview__achado {
+    color: var(--color-neutral-800);
+  }
+
+  .group-preview__block {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .group-preview__label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: var(--text-sm);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-amber-700);
+    margin-bottom: var(--space-2);
+  }
+
+  .group-preview__list {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .group-preview__list li {
+    padding-left: var(--space-4);
+    position: relative;
+  }
+
+  .group-preview__list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--color-amber-500);
+    border-radius: 1px;
+  }
+
+  .group-preview__teaser-hint {
+    font-size: var(--text-sm);
+    color: var(--color-neutral-600);
+  }
+
+  .group-preview__caption {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--color-neutral-600);
+  }
+</style>

@@ -10,9 +10,11 @@ interface Props {
   description?: string;
 }
 
-const DEFAULT_TITLE = "Radar de Equipamentos | Checklists para equipamentos de obra";
+const DEFAULT_TITLE = "Radar de Ofertas | Equipamentos de obra no WhatsApp";
 const DEFAULT_DESCRIPTION =
-  "Canal gratuito no WhatsApp com checklists e comparativos para avaliar equipamentos de obra antes de comprar, alugar ou adaptar.";
+  "Receba ofertas selecionadas de mini gruas, guinchos, ferramentas e equipamentos de obra, com aplicação e alertas antes do link. Grupo gratuito no WhatsApp.";
+
+const metaPixelId = siteConfig.analytics.metaPixelId;
 
 const { title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION } = Astro.props;
 
@@ -85,6 +87,44 @@ const websiteJsonLd = Astro.site
     {
       websiteJsonLd && (
         <script type="application/ld+json" is:inline set:html={JSON.stringify(websiteJsonLd)} />
+      )
+    }
+
+    {
+      /*
+        Meta Pixel: só instalado quando `siteConfig.analytics.metaPixelId`
+        vem preenchido de verdade — nesta versão está vazio (META_PIXEL_ID
+        não foi informado), então nenhum script de terceiro é carregado e
+        nenhuma medição real acontece ainda. Base code dispara `PageView`
+        uma única vez aqui; `CtaClick` é disparado à parte, via
+        `fbq('trackCustom', ...)` em src/scripts/analytics.ts — nunca os
+        dois juntos, para não duplicar PageView.
+      */
+    }
+    {
+      metaPixelId && (
+        <>
+          <script type="text/javascript" is:inline define:vars={{ pixelId: metaPixelId }}>
+            {`!function(f,b,e,v,n,t,s)
+            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];t=b.createElement(e);t.async=!0;
+            t.src=v;s=b.getElementsByTagName(e)[0];
+            s.parentNode.insertBefore(t,s)}(window, document,'script',
+            'https://connect.facebook.net/en_US/fbevents.js');
+            fbq('init', pixelId);
+            fbq('track', 'PageView');`}
+          </script>
+          <noscript>
+            <img
+              height="1"
+              width="1"
+              style="display:none"
+              src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`}
+            />
+          </noscript>
+        </>
       )
     }
   </head>

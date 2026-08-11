@@ -1,10 +1,19 @@
 /**
- * Preparação técnica apenas — SEM plataforma de analytics instalada nesta
- * versão, esta função não mede nenhuma conversão real. Ver SPEC.md, seção 13.
- * No-op seguro: nunca lança erro, mesmo sem window.gtag/fbq/plausible/umami.
+ * Mensuração de clique nos CTAs do grupo. Dispara sempre um CustomEvent
+ * "CtaClick" no document (observável em qualquer devtools, sem depender de
+ * nenhuma plataforma) e, quando as respectivas plataformas estiverem
+ * presentes em `window`, também repassa para elas. SEM plataforma de
+ * analytics instalada por padrão nesta versão — ver SPEC.md, seção 13.
+ * No-op seguro: nunca lança erro, mesmo sem window.fbq/gtag/plausible/umami.
  */
 
-type CtaLocation = "header" | "hero" | "hero-secondary" | "mobile-sticky" | "final-cta";
+type CtaLocation = "header" | "hero" | "hero-secondary" | "mobile-sticky" | "mid-page" | "final-cta";
+
+interface CtaClickDetail {
+  location: CtaLocation;
+  destination: "whatsapp_group";
+  page_path: string;
+}
 
 interface AnalyticsWindow extends Window {
   gtag?: (...args: unknown[]) => void;
@@ -16,18 +25,25 @@ interface AnalyticsWindow extends Window {
 export function trackCtaClick(location: CtaLocation): void {
   try {
     const w = window as AnalyticsWindow;
+    const detail: CtaClickDetail = {
+      location,
+      destination: "whatsapp_group",
+      page_path: window.location.pathname,
+    };
+
+    document.dispatchEvent(new CustomEvent<CtaClickDetail>("CtaClick", { detail }));
 
     if (typeof w.gtag === "function") {
-      w.gtag("event", "cta_click", { location });
+      w.gtag("event", "CtaClick", detail);
     }
     if (typeof w.fbq === "function") {
-      w.fbq("trackCustom", "CtaClick", { location });
+      w.fbq("trackCustom", "CtaClick", detail);
     }
     if (typeof w.plausible === "function") {
-      w.plausible("CTA Click", { props: { location } });
+      w.plausible("CtaClick", { props: detail });
     }
     if (w.umami && typeof w.umami.track === "function") {
-      w.umami.track("cta_click", { location });
+      w.umami.track("CtaClick", detail);
     }
   } catch {
     // Nunca deve quebrar a navegação do usuário por causa de analytics.

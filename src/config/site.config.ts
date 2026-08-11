@@ -4,16 +4,24 @@
 
 export const siteConfig = {
   name: "Radar de Equipamentos",
-  tagline: "Equipamentos que merecem entrar no seu radar.",
+  tagline: "Compra sem surpresa: ofertas de equipamento de obra, com Raio-X antes do link.",
 
-  /** Destino de todos os CTAs que levam ao canal. Fonte única — nunca duplicar o href manualmente. */
-  channelUrl: "https://whatsapp.com/channel/0029VbDNmZvLdQeiSuxQa30T",
+  /** Destino de todos os CTAs que levam ao grupo. Fonte única — nunca duplicar o href manualmente. */
+  groupUrl: "https://chat.whatsapp.com/Lu590c6mSRRKq7GGS5yL4a",
+
+  /**
+   * Formato real do grupo no WhatsApp — determina qual aviso de privacidade é
+   * verdadeiro (ver privacyNotice abaixo). "grupo_comum" = grupo comum
+   * tradicional (número visível aos demais participantes). Trocar aqui
+   * também troca a microcopy da hero e a resposta do FAQ correspondente.
+   */
+  groupFormat: "grupo_comum" as "grupo_comum" | "avisos_de_comunidade",
 
   cta: {
-    primary: "Seguir o Radar no WhatsApp",
-    header: "Seguir no WhatsApp",
-    secondary: "Ver um exemplo de análise",
-    final: "Seguir o Radar no WhatsApp",
+    header: "ENTRAR NO GRUPO",
+    hero: "QUERO RECEBER AS OFERTAS",
+    midPage: "QUERO ENTRAR NO GRUPO GRÁTIS",
+    final: "QUERO RECEBER AS OFERTAS NO WHATSAPP",
   },
 
   /** Reservado para uso futuro — nenhum valor real ou fictício nesta versão (ver SPEC.md, seção 13). */
@@ -28,5 +36,15 @@ export const siteConfig = {
     instagram: "",
   },
 } as const;
+
+/**
+ * Aviso de privacidade correspondente ao formato real do grupo. Nunca usar
+ * "anônimo", "número invisível" ou promessa absoluta — ver copy canônica.
+ * Exibido perto do primeiro CTA e repetido no FAQ.
+ */
+export const privacyNotice =
+  siteConfig.groupFormat === "grupo_comum"
+    ? "Ao entrar em um grupo comum do WhatsApp, seu número pode ficar visível aos demais participantes."
+    : "Nos Avisos da Comunidade, seu número fica visível para administradores da comunidade, contatos que já salvaram você e pessoas que já possuem seu número em outras conversas.";
 
 export type SiteConfig = typeof siteConfig;

@@ -1,6 +1,6 @@
 # Radar de Equipamentos — landing page
 
-Landing page estática (Astro, sem adapter) para o Canal do WhatsApp "Radar de Equipamentos". Ver `SPEC.md` para a especificação completa.
+Landing page estática (Astro, sem adapter) para o Grupo do WhatsApp "Radar de Equipamentos". Ver `SPEC.md` para a especificação completa.
 
 ## Rodar localmente
 
@@ -32,6 +32,6 @@ npm run preview # serve o build gerado, localmente
 
 ## Editar conteúdo
 
-- **Link do canal, textos de CTA:** `src/config/site.config.ts`
-- **Quadros editoriais:** `src/content/quadros.ts`
+- **Link do grupo, formato do grupo, textos de CTA:** `src/config/site.config.ts`
+- **Passos do Raio-X Radar:** `src/content/raio-x.ts`
 - **Perguntas frequentes:** `src/content/faq.ts`

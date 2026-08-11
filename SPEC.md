@@ -6,27 +6,30 @@ Documento definitivo de especificação. Nenhum código, dependência ou scaffol
 
 ## 1. Contexto e objetivo comercial
 
-Landing page de página única cujo objetivo primário é levar visitantes qualificados a clicar em **"Seguir o Radar no WhatsApp"** e abrir o Canal do WhatsApp "Radar de Equipamentos". Não é loja, não é página de produto, não é catálogo de ofertas — é a vitrine editorial de um canal de curadoria técnica sobre equipamentos, voltado a profissionais e gestores de obra, prestadores de serviço/manutenção, pequenos e médios empresários, compradores/responsáveis por equipamentos, e profissionais de construção, indústria, infraestrutura, logística e agronegócio.
+Landing page de página única cujo objetivo primário é levar visitantes qualificados a clicar em um CTA que abre o **Grupo do WhatsApp "Radar de Equipamentos"**. Não é loja, não é página de produto, não é catálogo de ofertas — é a porta de entrada de um grupo gratuito de ofertas e achados de equipamentos de obra, com contexto ("Raio-X") antes de cada link, voltado a empreiteiros, mestres de obra, encarregados, engenheiros civis, construtores e donos/gestores de pequenas e médias empresas de construção — profissionais que compram, alugam, indicam ou escolhem equipamentos e respondem por prazo, equipe e orçamento no canteiro.
 
-Conversão principal: clique no CTA que abre o canal. Conversões secundárias: entendimento da proposta editorial, reconhecimento de autoridade (via demonstração de conteúdo real, não prova social) e interesse em compartilhar a página/canal.
+**Pivot de canal para grupo (2026-08):** a página anteriormente captava seguidores para um Canal de transmissão do WhatsApp (link `https://whatsapp.com/channel/0029VbDNmZvLdQeiSuxQa30T`, hoje removido de todo o projeto). A campanha desse formato gastou R$85,56, gerou 1.629 cliques no link e 1.391 visualizações da landing, mas apenas 1 novo seguidor (~0,072% de conversão visita→seguidor). Como não havia mensuração funcional do clique nos CTAs nessa época, não é possível afirmar com certeza que a landing foi a única causa — apenas que o funil não converteu depois da visita. A nova oferta (grupo, não canal) e a mensuração de `CtaClick` (seção 13) existem para não repetir esse ponto cego.
 
-Posicionamento: "Equipamentos que merecem entrar no seu radar." Tom direto, técnico sem ser difícil, cético com promessas comerciais, sem exagero ou linguagem de liquidação. Independência editorial mesmo quando houver link de afiliado.
+Conversão principal: clique em qualquer um dos CTAs que abrem o grupo. Conversões secundárias: entendimento do mecanismo Raio-X Radar (por que o link vem acompanhado de contexto) e permanência no grupo sem silenciar/sair.
+
+Posicionamento: "Aqui você não recebe apenas o link. Recebe um Raio-X de Compra antes dele." Tom de resposta direta, honesto, sem caixa alta abusiva, sem contador regressivo, sem prova social inventada. Independência editorial mesmo quando houver link de afiliado.
 
 ## 2. Decisões já confirmadas
 
-- **Link do canal:** `https://whatsapp.com/channel/0029VbDNmZvLdQeiSuxQa30T`
+- **Link do grupo:** `https://chat.whatsapp.com/Lu590c6mSRRKq7GGS5yL4a` (fonte única em `siteConfig.groupUrl`, `src/config/site.config.ts`).
+- **Formato do grupo:** grupo comum do WhatsApp (`siteConfig.groupFormat = "grupo_comum"`) — número do participante pode ficar visível aos demais membros; aviso obrigatório perto do primeiro CTA e no FAQ (`privacyNotice`, mesmo arquivo).
 - **Domínio de produção:** ainda não existe. `SITE_URL_PRODUCAO` é uma variável de ambiente (fonte única, lida por `astro.config.mjs` e exposta via `Astro.site`) — ver seção 12 (SEO) e seção 14 (Deploy). Nenhum domínio `*.pages.dev` é presumido antes da confirmação no dashboard da Cloudflare.
-- **Cadência inicial do canal:** 3 publicações por semana (segunda, quarta e sexta), com conteúdo extra apenas quando houver novidade realmente relevante.
+- **Moderação do grupo:** somente administradores publicam; nenhuma conversa paralela; compra sempre na loja/marketplace indicado (o Radar não vende, entrega, instala nem garante nada); links de afiliado sempre identificados quando existirem.
+- **Meta Pixel:** `siteConfig.analytics.metaPixelId` vazio nesta versão — nenhum ID real ou fictício foi informado. Ver seção 13.
 - **Deploy:** rota Git integration (GitHub → Cloudflare Pages). Sem adapter Cloudflare, sem Direct Upload por padrão.
 - **Stack:** Astro, output 100% estático, sem framework de UI no cliente.
 
 ## 3. Requisitos funcionais
 
-- Todos os CTAs que apontam para o canal (header, hero primário, barra fixa mobile, CTA final) leem o link de **uma única fonte de configuração** (`src/config/site.config.ts`) — nenhum `href` duplicado manualmente.
-- CTA secundário da hero ("Ver o que você vai receber") **não** vai para o WhatsApp — rola a página até a seção "O que entra no Radar" via âncora interna.
-- FAQ funcional em `<details>/<summary>` nativo (abre/fecha sem JavaScript), com perguntas e respostas vindas de `src/content/faq.ts`.
+- Todos os CTAs que apontam para o grupo (header, hero, mid-page, barra fixa mobile, CTA final) leem o link de **uma única fonte de configuração** (`siteConfig.groupUrl` em `src/config/site.config.ts`) — nenhum `href` duplicado manualmente. Nenhum CTA principal cria conversão concorrente (sem menu, sem formulário).
+- FAQ funcional em `<details>/<summary>` nativo (abre/fecha sem JavaScript), com perguntas e respostas vindas de `src/content/faq.ts` — a resposta sobre visibilidade do número é gerada a partir de `privacyNotice` (`site.config.ts`), nunca hardcoded duas vezes.
 - Barra de CTA fixa mobile: aparece quando o CTA primário da hero sai da viewport, desaparece quando a seção de CTA final entra em cena (`IntersectionObserver`); não existe em telas onde o CTA final já está sempre visível junto do CTA fixo (evitar redundância).
-- Registro de clique por localização (`header`, `hero`, `mobile-sticky`, `final-cta`, e opcionalmente `hero-secondary` para o scroll) via função `trackCtaClick(location)` que não falha caso nenhuma plataforma de analytics esteja instalada.
+- Registro de clique por localização (`header`, `hero`, `mobile-sticky`, `mid-page`, `final-cta`) via função `trackCtaClick(location)` (`src/scripts/analytics.ts`) que: (1) sempre dispara um `CustomEvent("CtaClick")` real no `document`, com `{ location, destination: "whatsapp_group", page_path }`; (2) repassa o mesmo payload para `fbq('trackCustom', 'CtaClick', ...)`, `gtag`, `plausible` ou `umami` quando presentes em `window`; (3) nunca falha caso nenhuma plataforma de analytics esteja instalada.
 
 ## 4. Requisitos não funcionais
 
@@ -36,94 +39,39 @@ Posicionamento: "Equipamentos que merecem entrar no seu radar." Tom direto, téc
 - Respeita `prefers-reduced-motion: reduce` (remove sweep do radar, transições da barra fixa, scroll suave).
 - Sem backend, banco de dados, autenticação, CMS ou formulário de captação.
 - Sem banner de cookies (nenhum rastreador que exija consentimento está instalado nesta versão).
-- Sem IDs reais ou fictícios de Meta Pixel, GA ou GTM.
+- Sem IDs reais ou fictícios de Meta Pixel, GA ou GTM enquanto não forem informados de verdade — `siteConfig.analytics.metaPixelId` vazio nesta versão; quando preenchido, o Pixel é instalado condicionalmente (seção 13), nunca hardcoded como placeholder.
 - Sem dependências desnecessárias; nenhuma biblioteca de animação (tudo resolvido em CSS).
 - Cabeçalhos HTTP de segurança básicos via `public/_headers` (seção 8).
 
 ## 5. Arquitetura da página
 
-1. **Header** — wordmark + CTA compacto, sem menu. No mobile mostra só "Radar" visualmente (nome completo "Radar de Equipamentos" permanece disponível via `aria-label`, sem reticências); a partir de ~416px mostra o nome completo.
-2. **Hero** — eyebrow, H1, subheadline, CTA primário + secundário, microcopy de privacidade (versão curta), SVG de radar decorativo (`aria-hidden`, oculto no mobile — ver seção 7).
-3. **Problema** — 4 itens curtos em lista com ícone.
-4. **Exemplo de atualização** — mock de "Checklist Radar: mini grua", com linha de abertura deixando explícito que é um exemplo entre vários equipamentos, e legenda deixando claro que é ilustrativo (a prova concreta aparece antes dos 6 formatos editoriais, não depois).
-5. **O que entra no Radar** — grid/lista dos 6 quadros editoriais.
-6. **Para quem é / não é** — duas colunas curtas.
-7. **Compromisso editorial** — lista compacta de 4 itens, visualmente leve.
-8. **FAQ** — `<details>/<summary>`, 6 perguntas, dados de `src/content/faq.ts`.
-9. **CTA final** — reforço curto + CTA primário.
-10. **Footer** — disclaimers + copyright, sem nome de empresa.
+1. **Header** — wordmark + CTA compacto ("ENTRAR NO GRUPO"), sem menu. No mobile mostra só "Radar" visualmente (nome completo permanece via `aria-label`); a partir de ~416px mostra o nome completo.
+2. **Hero** — eyebrow, H1, subheadline, 3 provas rápidas, CTA único, microcopy (grátis/sem cadastro + aviso de privacidade do formato do grupo). Prévia de publicação do grupo (`GroupPreview`, variante `teaser`): ao lado da copy no desktop (≥58rem), logo após o CTA/microcopy no mobile.
+3. **Agitação** ("O preço não conta a história toda") — 2 parágrafos + grid de 4 blocos curtos (chamada de anúncio → pergunta que ela não responde) + fechamento.
+4. **Mecanismo — Raio-X Radar** — intro + 4 passos numerados (O Achado, Onde Faz Sentido, Olho Vivo, A Condição Atual), dados de `src/content/raio-x.ts` + fechamento.
+5. **Demonstração** — `GroupPreview` variante `full` (card completo "Achado no Radar: mini grua elétrica"), com legenda obrigatória deixando explícito que é exemplo de formato, não captura real nem condição comercial ativa.
+6. **O que você recebe** — grid de 4 blocos (tipos de conteúdo que passam a chegar no WhatsApp).
+7. **Para quem é / não é** — duas colunas curtas, público restrito a quem toca obra.
+8. **Anti-spam** — por que o grupo não vira spam (só admins publicam, sem pagamento dentro do grupo, afiliados identificados) + CTA mid-page.
+9. **FAQ** — `<details>/<summary>`, 7 perguntas, dados de `src/content/faq.ts` (a resposta de privacidade vem de `privacyNotice`).
+10. **CTA final** — eyebrow + reforço curto + CTA + microcopy.
+11. **Footer** — disclaimers (não vende/intermedia, afiliados, especificações) + copyright, sem nome de empresa.
 
-Transversal: barra de CTA fixa mobile.
+Transversal: barra de CTA fixa mobile (`mobile-sticky`).
 
 ## 6. Copies finais
 
-**Header** — Wordmark: "Radar de Equipamentos" (nome completo só no `aria-label` no mobile; visualmente "Radar" abaixo de ~416px). CTA: "Seguir no WhatsApp".
+A copy integral (header, hero, agitação, mecanismo, demonstração, o que você recebe, público, anti-spam, FAQ, CTA final, footer) é a copy canônica definida na sessão de implementação do pivot canal→grupo (2026-08) e está reproduzida literalmente em `src/pages/index.astro`, `src/content/faq.ts`, `src/content/raio-x.ts`, `src/components/Footer.astro`, `src/components/Header.astro` e `src/components/GroupPreview.astro` — esses arquivos são a fonte de verdade; este documento não duplica o texto integral para não divergir da implementação.
 
-**Hero** *(4ª revisão — headline preservada; eyebrow/subheadline simplificados para reduzir ambiguidade e comprimento no mobile; posicionamento restrito a quem toca obra — ver nota abaixo)*
-- Eyebrow: "Canal gratuito no WhatsApp para quem toca obra"
-- H1 (preservada, não alterar): "Antes de comprar, alugar ou adaptar, veja se o equipamento serve na sua obra."
-- Subheadline: "Checklists e comparativos para avaliar compatibilidade, custo total e risco de parada antes de decidir." *(referências a manutenção/indústria/agro removidas da hero — ver nota de posicionamento)*
-- CTA primário: "Seguir o Radar no WhatsApp"
-- **Microcopy de privacidade (versão curta, hero):**
-  - "Canal gratuito. Outros seguidores não veem seu número."
-  - "É um canal, não um grupo: somente a equipe do Radar publica."
-- CTA secundário: "Ver um exemplo de análise" (rola até a seção "Exemplo de atualização" — `#exemplo-de-atualizacao` —, não abre o WhatsApp)
+**Regras de conteúdo que valem para toda copy nova (não renegociáveis nesta versão):**
+- Sem quantidade de membros, depoimento, avaliação, empresa participante, contador regressivo, "últimas vagas", número falso de vagas ou notificação falsa de entrada.
+- Sem promessa de economia percentual, produtividade, segurança ou retorno financeiro.
+- Sem afirmar que toda oferta é exclusiva, nem que o Radar vende, entrega, instala ou dá garantia.
+- Links de afiliado sempre identificados quando existirem; nenhum preço, estoque ou frete fictício.
+- Prévia de publicação do grupo (`GroupPreview`) é sempre identificada como exemplo do formato — nunca como captura real, salvo se uma captura real for adicionada no lugar do mock.
+- Aviso de privacidade nunca promete "anônimo" ou "privacidade total" — formulação depende de `siteConfig.groupFormat` (ver seção 12/`privacyNotice`).
 
-**Problema** *(revisado para consequência operacional, não gap de anúncio — ver nota)*
-- "Equipamento que não serve na obra vira esforço manual, adaptação por conta própria ou retrabalho."
-- "Custo que só aparece depois de comprar: instalação, adaptação, contrapeso, peça que falta."
-- "Sem peça de reposição ou assistência por perto, uma quebra vira obra parada."
-- "Comprar, alugar ou adaptar o que já tem: decidir errado sai caro nos três casos."
-
-**Exemplo de atualização** *(reordenada para antes de "O que entra no Radar" — a prova concreta precisa aparecer antes dos 6 formatos editoriais, não depois; ver nota de correção abaixo)*
-- Título da seção: "Veja como o Radar analisa na prática" *(trocado de "Exemplo de atualização" para descrever o que a seção mostra)*
-- Linha de abertura da seção: "Uma prévia do tipo de análise que ajuda a avaliar aplicação, exigências e riscos antes de decidir. O mesmo método vale para mini grua, gerador, betoneira, compressor e outros equipamentos."
-- Tag: "Checklist Radar" · Título: "O que verificar antes de comprar uma mini grua"
-- Itens a confirmar (manual, anúncio ou fabricante):
-  - Capacidade permitida conforme configuração e alcance — não é um número único e fixo.
-  - Diferença entre comprimento do cabo e altura útil de elevação.
-  - Tensão e tipo de rede elétrica compatível com o equipamento.
-  - Condições de fixação, instalação e espaço necessário para giro.
-  - Dispositivos de segurança, manual, documentação, garantia, peças e assistência disponíveis.
-- Legenda: "Exemplo ilustrativo do formato de conteúdo do Radar. Confirme sempre os dados no manual, no anúncio ou diretamente com o fabricante." *(trocado de "exemplo real"/"prévia ilustrativa" — contradição corrigida: enquanto não houver prova de que este material específico foi publicado no canal, a página não pode chamá-lo de exemplo real)*
-
-**O que entra no Radar** *(ordem revisada — sem mudança de copy, só de sequência)*
-1. Equipamento em Foco — "Aplicações, limitações e para qual obra ou operação cada equipamento realmente serve."
-2. Checklist Radar — "O que verificar antes de comprar ou colocar um equipamento em operação."
-3. Decisão de Obra — "Comprar, alugar, adaptar o que você já tem ou buscar outra solução: critérios para decidir."
-4. Fora do Radar — "Especificações inconsistentes, promessas genéricas e detalhes que o anúncio prefere não mostrar."
-5. Radar do Setor — "Notícias, números e mudanças que afetam quem compra, usa ou indica equipamentos."
-6. Pergunta do Radar — "Enquetes rápidas para entender o que interessa e o que trava a decisão de quem segue o canal."
-
-**Para quem é / não é** *(revisado para refletir a ordem de público prioritário — empreiteiro/dono de construtora, mestre de obra/encarregado, comprador técnico — e restringir a primeira dobra/página a quem toca obra)*
-- É: "Decide comprar, alugar ou adaptar equipamento e não quer que a escolha vire problema depois." / "Responde por prazo, equipe e orçamento na obra." / "Prefere confirmar compatibilidade e suporte antes de fechar, não descobrir depois."
-- Não é: "Busca só cupom e promoção diária." / "Quer só um link de compra, sem avaliar aplicação, limitações e suporte." / "Espera promessa fácil de produtividade." *(reformulado para qualificar sem soar hostil com quem só tem pouco tempo)*
-
-**Compromisso editorial**
-- "Conteúdo prático, pensado para quem decide no dia a dia."
-- "Transparência sempre que houver link de afiliado."
-- "Separação clara entre fato, especificação declarada pelo fabricante e análise do Radar."
-- "Nenhuma promessa de desempenho ou segurança sem base técnica."
-
-**FAQ**
-1. O canal é gratuito? → "Sim. Seguir o Radar de Equipamentos no WhatsApp não tem nenhum custo."
-2. É um grupo? Vou receber muitas mensagens? → "Não. É um canal de transmissão: só a equipe do Radar publica, e você não vê nem recebe mensagens de outros seguidores. As notificações são controladas direto nas configurações do canal, como em qualquer canal do WhatsApp."
-3. Meu número fica visível? → **"Seu número não fica visível para outros seguidores. Administradores que já têm você salvo nos contatos podem ver seu perfil e número."**
-4. O Radar publica apenas ofertas? → "Não. A curadoria prioriza contexto, comparativos e critérios de decisão. Produtos aparecem quando fazem sentido nesse contexto — não como lista contínua de ofertas."
-5. Com que frequência vocês publicam? → "Inicialmente, três vezes por semana — segundas, quartas e sextas. Conteúdos extras entram fora desse ritmo apenas quando surge alguma novidade realmente relevante para quem segue o canal."
-6. O canal vende equipamentos? → "Não. O Radar não realiza a venda dos equipamentos. Alguns conteúdos podem indicar links de terceiros ou afiliados, sempre identificados. Compra, pagamento, entrega e garantia são tratados na plataforma ou com o vendedor responsável."
-
-**CTA final** — "Antes do próximo equipamento, confirme se ele serve na sua obra." + CTA "Seguir o Radar no WhatsApp".
-
-**Nota sobre a revisão da hero/problema/Fora do Radar:** baseada em pesquisa real fornecida pelo usuário (análise competitiva de anúncios de mini grua — Besha Seller vs. Le Souk Imports —, levantamento de dúvidas de comprador no Mercado Livre, Sondagem da Indústria da Construção/CNI e pesquisa de perfil do trabalhador da CBIC sobre escassez de mão de obra). Padrão que generaliza para qualquer categoria de equipamento, não só mini grua: a maior fonte de desconfiança do comprador não é "qual o melhor equipamento", é a lacuna entre o que o anúncio promete e o que vale de fato na configuração/instalação real da obra dele — e a decisão real que ele enfrenta é comprar, alugar ou adaptar o que já tem.
-
-**Nota sobre a correção cirúrgica (posicionamento/hierarquia/prova):** a headline aprovada foi preservada integralmente. Esta rodada corrigiu, sem redesenhar a página: (1) truncamento do nome da marca no header mobile; (2) referências a manutenção/indústria/agro que restavam na hero, deixando a primeira dobra falando só com quem toca obra (a página como um todo continua cobrindo múltiplos equipamentos de obra, não vira anúncio de mini grua); (3) a seção de prova ("Exemplo de atualização") aparecia depois dos 6 formatos editoriais — antecipada para logo após "O que atrapalha uma boa decisão"; (4) contradição entre "exemplo real" e "prévia ilustrativa" no mesmo card — resolvida a favor da formulação honesta (ilustrativo) até haver prova de publicação real; (5) densidade visual (espaçamento vertical, cards do "O que entra no Radar" no mobile) — ver seção 7.
-
-**Por que a headline não parte mais do canal/diferencial editorial:** uma rodada anterior de revisão (H1 "O anúncio nem sempre conta tudo...") ainda começava pelo mecanismo do Radar (canal, conteúdo, diferencial vs. anúncios), não pela consequência operacional que realmente prende a atenção de quem administra obra — equipe rendendo menos, incompatibilidade, custo escondido, risco de obra parada. A headline atual parte dessa consequência (decisão comprar/alugar/adaptar + "serve na sua obra") e deixa o mecanismo do canal para o eyebrow/subheadline/CTA. Ver processo completo de brainstorm (16 opções avaliadas) e pontuação comparativa no histórico da conversa — não reproduzido aqui para manter o SPEC enxuto.
-
-**Footer** — "Alguns conteúdos podem conter links de afiliado. O Radar pode receber comissão por compras elegíveis, sem alteração do preço para o comprador." · "Especificações técnicas devem ser confirmadas no anúncio, manual ou diretamente com o fabricante. O conteúdo do Radar é informativo e não substitui orientação técnica profissional quando ela for necessária." · "© 2026 Radar de Equipamentos."
-
-**Nota de precisão sobre privacidade (vale para toda a página):** nunca usar "anônimo", "privacidade total" ou qualquer promessa absoluta. A formulação correta é sempre: número não visível para outros seguidores / não compartilhado com novos contatos; administradores que já tinham o número salvo continuam vendo normalmente.
+**Nota sobre a origem da copy anterior (canal):** as seções e a copy do formato "Canal" (headline "Antes de comprar, alugar ou adaptar...", quadros editoriais, "Compromisso editorial") foram integralmente substituídas nesta versão — não são mais válidas nem devem ser reintroduzidas. O histórico de raciocínio por trás delas (pesquisa CNI/CBIC/Mercado Livre, brainstorm de 16 headlines) permanece relevante como contexto de mercado, mas não descreve a página atual.
 
 ## 7. Direção visual e tokens
 
@@ -154,9 +102,9 @@ Escala tipográfica sugerida: `--text-sm: 0.875rem`, `--text-base: 1rem`, `--tex
 
 **Raio de borda:** `--radius-sm: 2px`, `--radius-md: 4px` — cantos quase retos, coerentes com a estética de desenho técnico (evitar cards muito arredondados/estilo SaaS).
 
-**Motivos visuais:** grade/hairlines de fundo estilo blueprint (baixo contraste, decorativa, `aria-hidden`); SVG de radar feito à mão (círculos concêntricos + varredura + blips), reutilizado no header/hero/favicon — **oculto no mobile na hero** (não acrescenta informação e alongava a hero abaixo das microcopies; volta a aparecer como marca-d'água a partir de 48rem); sweep animado só quando `prefers-reduced-motion: no-preference`; cards com hairline de 1px, não sombra pesada. Sem engrenagem, carrossel, gradiente neon ou foto genérica; verde do WhatsApp restrito aos CTAs.
+**Motivos visuais:** grade/hairlines de fundo estilo blueprint (baixo contraste, decorativa, `aria-hidden`); SVG de radar feito à mão (círculos concêntricos + varredura + blips), reutilizado no header/favicon (componente `RadarMark.astro`) — a versão grande decorativa saiu da hero nesta versão, substituída pela prévia de publicação do grupo (`GroupPreview`), que carrega informação real de resposta direta em vez de ser puramente decorativa; sweep animado do `RadarMark` só quando `prefers-reduced-motion: no-preference`; cards com hairline de 1px, não sombra pesada. Sem engrenagem, carrossel, gradiente neon, contador regressivo ou foto genérica; verde do WhatsApp restrito aos CTAs.
 
-**Densidade e hierarquia (correção cirúrgica):** `padding-block` das seções reduzido de `--space-16` para `--space-12`; `margin-bottom` dos `h2` reduzido de `--space-8` para `--space-6` — reduz o espaço vertical acumulado sem remover respiro. A seção "Exemplo de atualização" (prova concreta) recebe fundo levemente diferenciado (`color-mix` com branco, mesmo recurso já usado no CTA final) para se distinguir das seções explicativas ao redor, sem token novo. `h1` usa `text-wrap: balance` para evitar linha órfã fraca (ex.: "veja se o" sozinho) em larguras estreitas, sem quebras de linha manuais por viewport. Cards de "O que entra no Radar" viram lista editorial compacta no mobile (índice + título + descrição em duas colunas, separados por hairline, sem borda/padding pesados) e voltam a card com borda a partir de 40rem. Botões de CTA principais (não compactos) têm `min-height: 44px` e ocupam largura total abaixo de ~480px, garantindo alvo de toque confortável.
+**Densidade e hierarquia (resposta direta):** primeira dobra mais curta — `padding-block` da hero reduzido para `--space-8` no mobile; H1 e CTA visíveis sem rolagem em 390×844. `padding-block` das demais seções em `--space-12`; `margin-bottom` dos `h2` em `--space-6`. As seções "Demonstração" e "Anti-spam" recebem fundo levemente diferenciado (`color-mix` com branco, mesmo recurso do CTA final) para se distinguir das seções explicativas ao redor, sem token novo. `h1` usa `text-wrap: balance` para evitar linha órfã fraca em larguras estreitas. Blocos de "Agitação", "Raio-X Radar" e "O que você recebe" substituem a antiga grade editorial de seis cards — cada bloco liga diretamente a um ganho ou objeção, não a uma categoria de conteúdo abstrata. Botões de CTA principais (não compactos) têm `min-height: 44px` e ocupam largura total abaixo de ~480px, garantindo alvo de toque confortável.
 
 ## 8. Mapa de arquivos previsto
 
@@ -179,22 +127,23 @@ Radar de Equipamentos/
 │   │   └── OFL.txt              # licença SIL Open Font License
 │   └── _headers                 # cabeçalhos de segurança (ver seção 9)
 ├── src/
-│   ├── config/site.config.ts    # nome, link do canal, textos de CTA, URLs sociais, ids de analytics (vazios) — NÃO guarda a URL de produção
+│   ├── config/site.config.ts    # nome, link do GRUPO (groupUrl), formato do grupo, privacyNotice, textos de CTA, ids de analytics (metaPixelId vazio) — NÃO guarda a URL de produção
 │   ├── content/
-│   │   ├── quadros.ts           # 6 quadros editoriais
-│   │   └── faq.ts               # perguntas/respostas — fonte única do FAQ visível
-│   ├── layouts/BaseLayout.astro   # head/meta/OG/canonical/JSON-LD a partir de `Astro.site`, Header + slot + Footer + StickyMobileCta
+│   │   ├── raio-x.ts            # 4 passos do mecanismo Raio-X Radar
+│   │   └── faq.ts               # perguntas/respostas — fonte única do FAQ visível (resposta de privacidade importa `privacyNotice`)
+│   ├── layouts/BaseLayout.astro   # head/meta/OG/canonical/JSON-LD a partir de `Astro.site`, Meta Pixel condicional, Header + slot + Footer + StickyMobileCta
 │   ├── pages/
 │   │   ├── index.astro
 │   │   └── robots.txt.ts        # gerado estaticamente no build; URL do sitemap derivada só de `site`
 │   ├── components/
 │   │   ├── Header.astro
 │   │   ├── Footer.astro
-│   │   ├── CtaButton.astro      # único componente de CTA — props `location`/`variant`
+│   │   ├── CtaButton.astro      # único componente de CTA — props `location` (header|hero|mobile-sticky|mid-page|final-cta) / `variant`
 │   │   ├── StickyMobileCta.astro
-│   │   └── RadarMark.astro      # SVG do radar, reutilizado em header/hero/favicon
+│   │   ├── GroupPreview.astro   # mock de publicação do grupo — variantes `teaser` (hero) e `full` (demonstração)
+│   │   └── RadarMark.astro      # SVG do radar, reutilizado em header/favicon
 │   ├── scripts/
-│   │   ├── analytics.ts         # trackCtaClick(location) — no-op seguro; preparação técnica, não mede conversões nesta versão
+│   │   ├── analytics.ts         # trackCtaClick(location) — dispara CustomEvent "CtaClick" real + repassa para fbq/gtag/plausible/umami quando presentes
 │   │   └── sticky-cta.ts        # IntersectionObserver + estado inerte/oculto sincronizado (ver seção 10)
 │   └── styles/{tokens.css,global.css}
 ```
@@ -217,9 +166,8 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 
 ## 10. Comportamento dos CTAs
 
-- Todos os CTAs para o canal: `<a>` real, `href` = `siteConfig.channelUrl`, `target="_blank"`, `rel="noopener noreferrer"`, `data-cta-location="{header|hero|mobile-sticky|final-cta}"`.
-- CTA secundário da hero: `<a href="#exemplo-de-atualizacao">` ("Ver um exemplo de análise"), sem `target="_blank"`, com `scroll-behavior: smooth` restrito a `prefers-reduced-motion: no-preference`.
-- `trackCtaClick(location)` é chamado no `click` de cada CTA via delegação de evento (um único listener no `document`, lendo `data-cta-location`) — não duplicado por botão.
+- Todos os CTAs para o grupo: `<a>` real, `href` = `siteConfig.groupUrl`, `target="_blank"`, `rel="noopener noreferrer"`, `data-cta-location="{header|hero|mobile-sticky|mid-page|final-cta}"`. Nenhum fallback para o link antigo do canal; nenhuma conversão concorrente (sem menu, sem formulário).
+- `trackCtaClick(location)` é chamado no `click` de cada CTA via delegação de evento (um único listener no `document`, lendo `data-cta-location`) — não duplicado por botão. Sempre dispara `CustomEvent("CtaClick", { detail: { location, destination: "whatsapp_group", page_path } })` no `document` (verificável em qualquer devtools, independe de qualquer pixel/plataforma) e repassa o mesmo payload para `fbq('trackCustom', ...)`/`gtag`/`plausible`/`umami` quando presentes em `window`. O clique abre o grupo mesmo que o rastreamento falhe ou esteja ausente.
 - Texto do botão sempre em `--color-graphite-900` sobre `--color-whatsapp-green` (ver seção 7).
 - **Estado acessível da barra fixa mobile:** quando escondida, ela não entra na sequência de foco, não é anunciada por tecnologia assistiva e não recebe clique — usando `inert` + `aria-hidden="true"` + `visibility: hidden` + `pointer-events: none` em conjunto (ou solução equivalente comprovadamente acessível), aplicados de forma sincronizada. Esse estado escondido é o **padrão definido em HTML/CSS antes da execução de qualquer JavaScript**, evitando flash visual da barra aparecendo e sendo escondida em seguida. Quando `sticky-cta.ts` decide exibi-la, todos esses bloqueios são removidos juntos.
 
@@ -237,24 +185,28 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 
 ## 12. SEO
 
-- **`<title>`:** "Radar de Equipamentos | Checklists para equipamentos de obra" (~62 caracteres) — atualizado para refletir o posicionamento atual (o título anterior, "Análises e decisões mais inteligentes", era genérico demais).
-- **Meta description:** "Canal gratuito no WhatsApp com checklists e comparativos para avaliar equipamentos de obra antes de comprar, alugar ou adaptar." (~130 caracteres).
-- **`SITE_URL_PRODUCAO`:** variável de ambiente — **fonte única** da URL absoluta de produção. `astro.config.mjs` lê `process.env.SITE_URL_PRODUCAO` e a expõe pela propriedade `site`; o layout (canonical, Open Graph, JSON-LD), `src/pages/robots.txt.ts` e a integração `@astrojs/sitemap` consomem todos `Astro.site`/`site` — **nada disso é duplicado em `site.config.ts`**, que segue responsável só por nome, link do canal, copies de CTA e dados editoriais.
+- **`<title>`:** "Radar de Ofertas | Equipamentos de obra no WhatsApp" — atualizado para o pivot canal→grupo (o título anterior, "Radar de Equipamentos | Checklists para equipamentos de obra", descrevia o formato de canal editorial).
+- **Meta description:** "Receba ofertas selecionadas de mini gruas, guinchos, ferramentas e equipamentos de obra, com aplicação e alertas antes do link. Grupo gratuito no WhatsApp."
+- **`SITE_URL_PRODUCAO`:** variável de ambiente — **fonte única** da URL absoluta de produção. `astro.config.mjs` lê `process.env.SITE_URL_PRODUCAO` e a expõe pela propriedade `site`; o layout (canonical, Open Graph, JSON-LD), `src/pages/robots.txt.ts` e a integração `@astrojs/sitemap` consomem todos `Astro.site`/`site` — **nada disso é duplicado em `site.config.ts`**, que segue responsável só por nome, link do grupo, formato do grupo, copies de CTA e dados editoriais.
   - `.env.example` documenta `SITE_URL_PRODUCAO=` vazio, sem domínio fictício.
   - Antes do primeiro build definitivo publicado no Cloudflare Pages, é preciso **confirmar no dashboard** o endereço real gerado para o nome disponível do projeto (pode haver sufixo se o nome já estiver em uso) e só então configurar essa variável no projeto — nunca presumir o endereço antes dessa confirmação.
   - Builds destinados à produção **falham com mensagem clara** quando `SITE_URL_PRODUCAO` está ausente, aponta para `localhost`, ou não é uma URL HTTPS válida. `astro dev` continua funcionando normalmente em ambiente local sem essa variável definida.
 - **`robots.txt`:** gerado por `src/pages/robots.txt.ts` no build — não é um arquivo estático em `public/`, pois precisa incluir a URL absoluta do sitemap derivada de `site`.
 - **Sitemap:** gerado pela integração oficial `@astrojs/sitemap`, configurada em `astro.config.mjs` a partir de `site`.
 - **OG title/description:** iguais ao title/meta description acima.
-- **OG image:** `public/og-image.png`, 1200×630, gerada a partir do sistema visual (radar + tipografia do projeto, sem foto).
-- **Favicon:** `public/favicon.svg` + `public/favicon-180.png` (apple-touch-icon).
-- **Dados estruturados:** apenas `Organization` e `WebSite` — somente com dados verdadeiros, já representados visualmente na página (nome, URL, ícone), com marcação válida. **Sem `FAQPage`** (o Google descontinuou os rich results de FAQ em maio de 2026 — não há benefício de rich snippet/CTR a esperar, então a marcação não se justifica; o FAQ continua 100% visível na página, alimentado por `src/content/faq.ts`, apenas sem `FAQPage` em JSON-LD). **Sem `SearchAction`** (a página não tem busca interna).
+- **OG image:** `public/og-image.png`, 1200×630 — imagem estática (não gerada por código neste projeto), ainda com o texto do posicionamento de canal ("Conteúdo profissional no WhatsApp" / "Análises e decisões mais inteligentes" / "Seguir no WhatsApp"). **Pendência conhecida:** precisa ser reexportada com o novo posicionamento (grupo/ofertas) fora deste fluxo de código — nenhuma quantidade de membros deve ser inventada nela.
+- **Favicon:** `public/favicon.svg` + `public/favicon-180.png` (apple-touch-icon) — mantidos, mesma marca visual (radar).
+- **Dados estruturados:** apenas `Organization` e `WebSite` — somente com dados verdadeiros, já representados visualmente na página (nome, URL, ícone), com marcação válida. **Sem `FAQPage`** (sem benefício de rich snippet a esperar; o FAQ continua 100% visível na página). **Sem `SearchAction`** (a página não tem busca interna).
 
-## 13. Analytics futuro
+## 13. Mensuração (CtaClick + Meta Pixel)
 
-`trackCtaClick(location)` verifica a existência de `window.gtag`, `window.fbq`, `window.plausible` ou `window.umami` antes de chamar qualquer um — se nenhuma plataforma estiver instalada, não faz nada e não lança erro. `site.config.ts` reserva campos vazios para IDs futuros (`gaId`, `metaPixelId`, `plausibleDomain`), sem nenhum valor real ou fictício nesta versão. Nenhum script de terceiro é carregado hoje.
+**`CtaClick` (sempre ativo, independe de qualquer plataforma):** cada CTA (`header`, `hero`, `mobile-sticky`, `mid-page`, `final-cta`) chama `trackCtaClick(location)` (`src/scripts/analytics.ts`), que dispara `document.dispatchEvent(new CustomEvent("CtaClick", { detail: { location, destination: "whatsapp_group", page_path } }))`. Esse evento é real e verificável em qualquer navegador (`document.addEventListener("CtaClick", console.log)`), sem depender de nenhum script de terceiro — resolve o ponto cego da campanha anterior (seção 1), em que não havia nenhuma mensuração de clique nos CTAs.
 
-**Isso é apenas preparação técnica, não analytics ativo.** Sem uma plataforma instalada, `trackCtaClick()` não mede nenhuma conversão nesta versão — a página não tem, hoje, nenhuma forma real de medir cliques. Antes de investir em tráfego pago será necessário: escolher a plataforma de analytics, implementar os eventos correspondentes, validar seu funcionamento em produção e avaliar as exigências de consentimento aplicáveis (ex.: banner de cookies, caso a plataforma escolhida exija). Nada disso bloqueia a implementação visual atual da página.
+**Meta Pixel (condicional a `META_PIXEL_ID`):** `siteConfig.analytics.metaPixelId` é a fonte única do ID. Quando preenchido, `BaseLayout.astro` instala o base code oficial do Pixel no `<head>` (com `<noscript>` de fallback), que dispara `fbq('init', ID)` + `fbq('track', 'PageView')` uma única vez; `trackCtaClick` repassa o mesmo payload de `CtaClick` via `fbq('trackCustom', 'CtaClick', detail)` — nunca dispara `PageView` de novo, evitando duplicidade. **Nesta versão, `metaPixelId` está vazio** (nenhum ID foi informado) — nenhum script do Pixel é carregado, nenhum ID real ou fictício foi inventado, e a mensuração via Meta continua bloqueada até um ID real ser configurado.
+
+**Outras plataformas (`gaId`, `plausibleDomain`):** campos reservados em `site.config.ts`, ainda vazios — `trackCtaClick` os chama condicionalmente (`gtag`, `plausible`, `window.umami.track`) apenas se essas globais já existirem em `window`; nenhum script correspondente é carregado por este projeto.
+
+**O que isso NÃO é:** não é uma integração de conversões do WhatsApp (o clique só abre o link do grupo; não há como medir entrada efetiva no grupo nem mensagens trocadas). Antes de investir em tráfego pago de novo, vale configurar o Meta Pixel real (ou GA4/Plausible) e validar em produção que `CtaClick`/`PageView` chegam ao gerenciador de eventos escolhido.
 
 ## 14. Deploy
 
@@ -270,8 +222,8 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 - `npm run check` (executa `astro check`, com `@astrojs/check`/`typescript` como devDependencies) sem erros.
 - `npm run build` sem erros.
 - Zero erros de console (dev e preview de produção).
-- Teste manual de todos os CTAs (destino correto, `target`/`rel` corretos, scroll da âncora).
-- Teste em 360px, 768px e 1440px — sem rolagem horizontal; CTA primário visível sem rolagem no hero em 360×640 e 390×844.
+- Teste manual de todos os CTAs (destino correto = `siteConfig.groupUrl`, `target`/`rel` corretos, sem abrir/enviar mensagem no grupo).
+- Teste em 360px, 768px e 1440px — sem rolagem horizontal em nenhum deles (confirmado via medição real, não só inspeção visual). CTA primário da hero visível sem rolagem em 390×844 (alvo explícito da direção visual) e também em 360×844. Em 360×640 (tela muito baixa, ex. iPhone SE 1ª geração) a subheadline extensa da copy canônica empurra o CTA ~72px abaixo da dobra — não há solução sem encurtar a copy aprovada ou reduzir tipografia a ponto de prejudicar legibilidade; documentado como limitação conhecida, não como pendência silenciosa.
 - Percorrer toda a página com `Tab` enquanto a barra fixa mobile está escondida, e repetir com ela visível.
 - Confirmar que o link da barra fixa mobile não recebe foco em desktop (onde ela não é exibida).
 - Confirmar que não existem dois CTAs invisíveis ou redundantes na sequência de foco.
@@ -284,7 +236,7 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 
 - Build de produção conclui sem erros; typecheck (`astro check`) sem erros.
 - Zero erros de console.
-- Os 4 CTAs do canal (header, hero primário, mobile-sticky, final) apontam todos para a mesma URL vinda de `site.config.ts`.
+- Os 5 CTAs do grupo (header, hero, mobile-sticky, mid-page, final) apontam todos para a mesma URL (`siteConfig.groupUrl`) vinda de `site.config.ts`; nenhum aponta para o link antigo do canal.
 - Sem rolagem horizontal em 360/768/1440px.
 - Navegação 100% por teclado, foco sempre visível, contraste AA validado — incluindo o par CTA graphite/verde (~9:1) e a regra do âmbar (`--color-amber-500` nunca como texto/ícone informativo sobre o off-white; `--color-amber-700` usado nesses casos).
 - Barra de CTA fixa mobile não introduz foco, leitura por tecnologia assistiva ou clique fantasma quando está escondida.
