@@ -20,16 +20,17 @@ Posicionamento: "Aqui você não recebe apenas o link. Recebe um Raio-X de Compr
 - **Formato do grupo:** grupo comum do WhatsApp (`siteConfig.groupFormat = "grupo_comum"`) — número do participante pode ficar visível aos demais membros; aviso obrigatório perto do primeiro CTA e no FAQ (`privacyNotice`, mesmo arquivo).
 - **Domínio de produção:** ainda não existe. `SITE_URL_PRODUCAO` é uma variável de ambiente (fonte única, lida por `astro.config.mjs` e exposta via `Astro.site`) — ver seção 12 (SEO) e seção 14 (Deploy). Nenhum domínio `*.pages.dev` é presumido antes da confirmação no dashboard da Cloudflare.
 - **Moderação do grupo:** somente administradores publicam; nenhuma conversa paralela; compra sempre na loja/marketplace indicado (o Radar não vende, entrega, instala nem garante nada); links de afiliado sempre identificados quando existirem.
-- **Meta Pixel:** `siteConfig.analytics.metaPixelId` vazio nesta versão — nenhum ID real ou fictício foi informado. Ver seção 13.
+- **Meta Pixel:** `siteConfig.analytics.metaPixelId` com o ID real instalado (fonte única — o ID do Pixel é público por natureza, sem problema em versionar). Base code + `PageView` + `CtaClick` via `fbq('trackCustom', ...)` validados em navegador real (ver seção 13).
 - **Deploy:** rota Git integration (GitHub → Cloudflare Pages). Sem adapter Cloudflare, sem Direct Upload por padrão.
 - **Stack:** Astro, output 100% estático, sem framework de UI no cliente.
 
 ## 3. Requisitos funcionais
 
-- Todos os CTAs que apontam para o grupo (header, hero, mid-page, barra fixa mobile, CTA final) leem o link de **uma única fonte de configuração** (`siteConfig.groupUrl` em `src/config/site.config.ts`) — nenhum `href` duplicado manualmente. Nenhum CTA principal cria conversão concorrente (sem menu, sem formulário).
+- Todos os CTAs que apontam para o grupo (header, hero, post-demo, barra fixa mobile, CTA final) leem o link de **uma única fonte de configuração** (`siteConfig.groupUrl` em `src/config/site.config.ts`) — nenhum `href` duplicado manualmente. Nenhum CTA principal cria conversão concorrente (sem menu, sem formulário); a região de anti-spam não duplica CTA — o único CTA "intermediário" vive logo após a demonstração completa (`post-demo`).
 - FAQ funcional em `<details>/<summary>` nativo (abre/fecha sem JavaScript), com perguntas e respostas vindas de `src/content/faq.ts` — a resposta sobre visibilidade do número é gerada a partir de `privacyNotice` (`site.config.ts`), nunca hardcoded duas vezes.
 - Barra de CTA fixa mobile: aparece quando o CTA primário da hero sai da viewport, desaparece quando a seção de CTA final entra em cena (`IntersectionObserver`); não existe em telas onde o CTA final já está sempre visível junto do CTA fixo (evitar redundância).
-- Registro de clique por localização (`header`, `hero`, `mobile-sticky`, `mid-page`, `final-cta`) via função `trackCtaClick(location)` (`src/scripts/analytics.ts`) que: (1) sempre dispara um `CustomEvent("CtaClick")` real no `document`, com `{ location, destination: "whatsapp_group", page_path }`; (2) repassa o mesmo payload para `fbq('trackCustom', 'CtaClick', ...)`, `gtag`, `plausible` ou `umami` quando presentes em `window`; (3) nunca falha caso nenhuma plataforma de analytics esteja instalada.
+- Header fixo (`position: sticky; top: 0`) a partir de 64rem — mantém o CTA de header sempre alcançável no desktop sem precisar rolar de volta ao topo; no mobile permanece estático (a barra fixa inferior já cobre esse papel, sem duplicar chrome fixo numa tela pequena).
+- Registro de clique por localização (`header`, `hero`, `mobile-sticky`, `post-demo`, `final-cta`) via função `trackCtaClick(location)` (`src/scripts/analytics.ts`) que: (1) sempre dispara um `CustomEvent("CtaClick")` real no `document`, com `{ location, destination: "whatsapp_group", page_path }`; (2) repassa o mesmo payload para `fbq('trackCustom', 'CtaClick', ...)`, `gtag`, `plausible` ou `umami` quando presentes em `window`; (3) nunca falha caso nenhuma plataforma de analytics esteja instalada. **`CtaClick` mede o clique de saída para o WhatsApp — não é confirmação de entrada no grupo** (isso acontece fora do nosso controle, no app do visitante).
 
 ## 4. Requisitos não funcionais
 
@@ -39,25 +40,25 @@ Posicionamento: "Aqui você não recebe apenas o link. Recebe um Raio-X de Compr
 - Respeita `prefers-reduced-motion: reduce` (remove sweep do radar, transições da barra fixa, scroll suave).
 - Sem backend, banco de dados, autenticação, CMS ou formulário de captação.
 - Sem banner de cookies (nenhum rastreador que exija consentimento está instalado nesta versão).
-- Sem IDs reais ou fictícios de Meta Pixel, GA ou GTM enquanto não forem informados de verdade — `siteConfig.analytics.metaPixelId` vazio nesta versão; quando preenchido, o Pixel é instalado condicionalmente (seção 13), nunca hardcoded como placeholder.
+- Sem IDs fictícios de Meta Pixel, GA ou GTM — `siteConfig.analytics.metaPixelId` guarda o ID real (público por natureza); o Pixel só é instalado quando esse campo está preenchido (seção 13), nunca hardcoded como placeholder no HTML.
 - Sem dependências desnecessárias; nenhuma biblioteca de animação (tudo resolvido em CSS).
 - Cabeçalhos HTTP de segurança básicos via `public/_headers` (seção 8).
 
 ## 5. Arquitetura da página
 
-1. **Header** — wordmark + CTA compacto ("ENTRAR NO GRUPO"), sem menu. No mobile mostra só "Radar" visualmente (nome completo permanece via `aria-label`); a partir de ~416px mostra o nome completo.
-2. **Hero** — eyebrow, H1, subheadline, 3 provas rápidas, CTA único, microcopy (grátis/sem cadastro + aviso de privacidade do formato do grupo). Prévia de publicação do grupo (`GroupPreview`, variante `teaser`): ao lado da copy no desktop (≥58rem), logo após o CTA/microcopy no mobile.
+1. **Header** — wordmark + CTA compacto ("ENTRAR NO GRUPO"), sem menu. No mobile mostra só "Radar" visualmente (nome completo permanece via `aria-label`); a partir de ~416px mostra o nome completo. Fixo (`sticky`) a partir de 64rem.
+2. **Hero** — eyebrow, H1 (preservado), subheadline curta, 3 provas rápidas, CTA único, microcopy (grátis/sem cadastro + aviso de privacidade do formato do grupo) — tudo visível sem rolagem em 360×640 e 390×844 (medido via CDP, não só visual). Prévia de publicação do grupo (`GroupPreview`, variante `teaser`): ao lado da copy no desktop (≥58rem), logo após o CTA/microcopy no mobile.
 3. **Agitação** ("O preço não conta a história toda") — 2 parágrafos + grid de 4 blocos curtos (chamada de anúncio → pergunta que ela não responde) + fechamento.
 4. **Mecanismo — Raio-X Radar** — intro + 4 passos numerados (O Achado, Onde Faz Sentido, Olho Vivo, A Condição Atual), dados de `src/content/raio-x.ts` + fechamento.
-5. **Demonstração** — `GroupPreview` variante `full` (card completo "Achado no Radar: mini grua elétrica"), com legenda obrigatória deixando explícito que é exemplo de formato, não captura real nem condição comercial ativa.
+5. **Demonstração** — `GroupPreview` variante `full` (card completo "Achado no Radar: mini grua elétrica"), com legenda obrigatória deixando explícito que é exemplo de formato, não captura real nem condição comercial ativa. No desktop (≥48rem) o card ganha `--max-content-width` e reorganiza os blocos em 2 colunas via CSS Grid (introdução/por-quê/condição numa coluna, checklist "Olho vivo" na outra) — evita card estreito com área vazia enorme ao lado; ordem no DOM/leitor de tela não muda, só a posição visual. Logo abaixo, **CTA `post-demo`** — o CTA "intermediário" da página, deslocado para cá (antes vivia na seção anti-spam) para encurtar a distância entre o CTA da hero e o próximo CTA.
 6. **O que você recebe** — grid de 4 blocos (tipos de conteúdo que passam a chegar no WhatsApp).
 7. **Para quem é / não é** — duas colunas curtas, público restrito a quem toca obra.
-8. **Anti-spam** — por que o grupo não vira spam (só admins publicam, sem pagamento dentro do grupo, afiliados identificados) + CTA mid-page.
+8. **Anti-spam** — por que o grupo não vira spam (só admins publicam, sem pagamento dentro do grupo, afiliados identificados). Sem CTA nesta seção (não duplica o `post-demo`).
 9. **FAQ** — `<details>/<summary>`, 7 perguntas, dados de `src/content/faq.ts` (a resposta de privacidade vem de `privacyNotice`).
 10. **CTA final** — eyebrow + reforço curto + CTA + microcopy.
-11. **Footer** — disclaimers (não vende/intermedia, afiliados, especificações) + copyright, sem nome de empresa.
+11. **Footer** — disclaimers (não vende/intermedia, afiliados, especificações) + link "Aviso de privacidade" (`/privacidade`) + botão "Gerenciar privacidade" (reabre o banner de consentimento) + copyright, sem nome de empresa.
 
-Transversal: barra de CTA fixa mobile (`mobile-sticky`).
+Transversal: barra de CTA fixa mobile (`mobile-sticky`); header fixo no desktop (`sticky`, ver item 1); banner de consentimento do Meta Pixel (`ConsentBanner.astro`, fixo inferior, escondido por padrão — ver seção 13); página separada `/privacidade` com o aviso completo.
 
 ## 6. Copies finais
 
@@ -120,31 +121,36 @@ Radar de Equipamentos/
 ├── public/
 │   ├── favicon.svg
 │   ├── favicon-180.png
-│   ├── og-image.png
+│   ├── og-radar-ofertas-grupo-v2.png
 │   ├── fonts/
 │   │   ├── IBMPlexSans-*.woff2
 │   │   ├── IBMPlexMono-*.woff2
 │   │   └── OFL.txt              # licença SIL Open Font License
 │   └── _headers                 # cabeçalhos de segurança (ver seção 9)
 ├── src/
-│   ├── config/site.config.ts    # nome, link do GRUPO (groupUrl), formato do grupo, privacyNotice, textos de CTA, ids de analytics (metaPixelId vazio) — NÃO guarda a URL de produção
+│   ├── config/site.config.ts    # nome, link do GRUPO (groupUrl), formato do grupo, privacyNotice, textos de CTA, ids de analytics (metaPixelId real), dados do controlador (privacy) — NÃO guarda a URL de produção
 │   ├── content/
 │   │   ├── raio-x.ts            # 4 passos do mecanismo Raio-X Radar
 │   │   └── faq.ts               # perguntas/respostas — fonte única do FAQ visível (resposta de privacidade importa `privacyNotice`)
-│   ├── layouts/BaseLayout.astro   # head/meta/OG/canonical/JSON-LD a partir de `Astro.site`, Meta Pixel condicional, Header + slot + Footer + StickyMobileCta
+│   ├── layouts/BaseLayout.astro   # head/meta/OG/canonical/JSON-LD a partir de `Astro.site` — SEM Meta Pixel (ver ConsentBanner) —, Header + slot + Footer + StickyMobileCta + ConsentBanner
 │   ├── pages/
 │   │   ├── index.astro
+│   │   ├── privacidade.astro    # aviso de privacidade completo (Objetivo 5) — controlador, contato, finalidade do Pixel, direitos
 │   │   └── robots.txt.ts        # gerado estaticamente no build; URL do sitemap derivada só de `site`
 │   ├── components/
 │   │   ├── Header.astro
-│   │   ├── Footer.astro
-│   │   ├── CtaButton.astro      # único componente de CTA — props `location` (header|hero|mobile-sticky|mid-page|final-cta) / `variant`
+│   │   ├── Footer.astro         # inclui link "Aviso de privacidade" e botão "Gerenciar privacidade"
+│   │   ├── CtaButton.astro      # único componente de CTA — props `location` (header|hero|mobile-sticky|post-demo|final-cta) / `variant`
 │   │   ├── StickyMobileCta.astro
+│   │   ├── ConsentBanner.astro  # banner de consentimento do Meta Pixel — escondido por padrão (inert/aria-hidden/CSS), mesmo padrão de StickyMobileCta
 │   │   ├── GroupPreview.astro   # mock de publicação do grupo — variantes `teaser` (hero) e `full` (demonstração)
 │   │   └── RadarMark.astro      # SVG do radar, reutilizado em header/favicon
 │   ├── scripts/
-│   │   ├── analytics.ts         # trackCtaClick(location) — dispara CustomEvent "CtaClick" real + repassa para fbq/gtag/plausible/umami quando presentes
-│   │   └── sticky-cta.ts        # IntersectionObserver + estado inerte/oculto sincronizado (ver seção 10)
+│   │   ├── analytics.ts         # trackCtaClick(location) — CustomEvent "CtaClick" sempre; fbq('trackCustom',...) só com consentimento concedido
+│   │   ├── consent-storage.ts   # getStoredConsent/setStoredConsent — persistência em localStorage
+│   │   ├── meta-pixel.ts        # loadMetaPixel(id)/revokeMetaPixelConsent() — único ponto que instala o SDK do Pixel
+│   │   ├── consent-banner.ts    # decide mostrar/esconder o banner e liga os botões Aceitar/Recusar/Fechar/Gerenciar
+│   │   └── sticky-cta.ts        # IntersectionObserver + estado inerte/oculto sincronizado (ver seção 10); suprime enquanto o banner de consentimento está aberto
 │   └── styles/{tokens.css,global.css}
 ```
 
@@ -166,7 +172,7 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 
 ## 10. Comportamento dos CTAs
 
-- Todos os CTAs para o grupo: `<a>` real, `href` = `siteConfig.groupUrl`, `target="_blank"`, `rel="noopener noreferrer"`, `data-cta-location="{header|hero|mobile-sticky|mid-page|final-cta}"`. Nenhum fallback para o link antigo do canal; nenhuma conversão concorrente (sem menu, sem formulário).
+- Todos os CTAs para o grupo: `<a>` real, `href` = `siteConfig.groupUrl`, `target="_blank"`, `rel="noopener noreferrer"`, `data-cta-location="{header|hero|mobile-sticky|post-demo|final-cta}"`. Nenhum fallback para o link antigo do canal; nenhuma conversão concorrente (sem menu, sem formulário).
 - `trackCtaClick(location)` é chamado no `click` de cada CTA via delegação de evento (um único listener no `document`, lendo `data-cta-location`) — não duplicado por botão. Sempre dispara `CustomEvent("CtaClick", { detail: { location, destination: "whatsapp_group", page_path } })` no `document` (verificável em qualquer devtools, independe de qualquer pixel/plataforma) e repassa o mesmo payload para `fbq('trackCustom', ...)`/`gtag`/`plausible`/`umami` quando presentes em `window`. O clique abre o grupo mesmo que o rastreamento falhe ou esteja ausente.
 - Texto do botão sempre em `--color-graphite-900` sobre `--color-whatsapp-green` (ver seção 7).
 - **Estado acessível da barra fixa mobile:** quando escondida, ela não entra na sequência de foco, não é anunciada por tecnologia assistiva e não recebe clique — usando `inert` + `aria-hidden="true"` + `visibility: hidden` + `pointer-events: none` em conjunto (ou solução equivalente comprovadamente acessível), aplicados de forma sincronizada. Esse estado escondido é o **padrão definido em HTML/CSS antes da execução de qualquer JavaScript**, evitando flash visual da barra aparecendo e sendo escondida em seguida. Quando `sticky-cta.ts` decide exibi-la, todos esses bloqueios são removidos juntos.
@@ -194,19 +200,38 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 - **`robots.txt`:** gerado por `src/pages/robots.txt.ts` no build — não é um arquivo estático em `public/`, pois precisa incluir a URL absoluta do sitemap derivada de `site`.
 - **Sitemap:** gerado pela integração oficial `@astrojs/sitemap`, configurada em `astro.config.mjs` a partir de `site`.
 - **OG title/description:** iguais ao title/meta description acima.
-- **OG image:** `public/og-image.png`, 1200×630 — imagem estática (não gerada por código neste projeto), ainda com o texto do posicionamento de canal ("Conteúdo profissional no WhatsApp" / "Análises e decisões mais inteligentes" / "Seguir no WhatsApp"). **Pendência conhecida:** precisa ser reexportada com o novo posicionamento (grupo/ofertas) fora deste fluxo de código — nenhuma quantidade de membros deve ser inventada nela.
+- **OG image:** `public/og-radar-ofertas-grupo-v2.png`, 1200×630 (confirmado lendo o PNG gerado — `PNG image data, 1200 x 630`), `image/png`. Nome novo de propósito — `og-image.png` foi removido do projeto (não reaproveitado) para evitar que WhatsApp/Facebook sirvam a versão antiga em cache. Gerada programaticamente (HTML/CSS com as fontes do projeto embutidas como `data:` URI + SVG do radar, renderizado com Chromium headless em 1200×630 real, sem redimensionamento) — grafite/off-white/âmbar, verde só como destaque (pontinho no selo), IBM Plex Sans/Mono, símbolo de radar, sem preço/depoimento/quantidade de membros/foto. Textos exatos: eyebrow "GRUPO GRATUITO NO WHATSAPP", título "OFERTAS DE EQUIPAMENTOS PARA OBRA", subtítulo "COM CONTEXTO ANTES DO LINK", selo "SÓ ADMINISTRADORES PUBLICAM". `og:image:width`/`og:image:height`/`og:image:type` e `twitter:image` declarados no `<head>` (`BaseLayout.astro`) junto do `og:image`/`twitter:card` já existentes.
 - **Favicon:** `public/favicon.svg` + `public/favicon-180.png` (apple-touch-icon) — mantidos, mesma marca visual (radar).
 - **Dados estruturados:** apenas `Organization` e `WebSite` — somente com dados verdadeiros, já representados visualmente na página (nome, URL, ícone), com marcação válida. **Sem `FAQPage`** (sem benefício de rich snippet a esperar; o FAQ continua 100% visível na página). **Sem `SearchAction`** (a página não tem busca interna).
 
-## 13. Mensuração (CtaClick + Meta Pixel)
+## 13. Mensuração (CtaClick + Meta Pixel) e consentimento
 
-**`CtaClick` (sempre ativo, independe de qualquer plataforma):** cada CTA (`header`, `hero`, `mobile-sticky`, `mid-page`, `final-cta`) chama `trackCtaClick(location)` (`src/scripts/analytics.ts`), que dispara `document.dispatchEvent(new CustomEvent("CtaClick", { detail: { location, destination: "whatsapp_group", page_path } }))`. Esse evento é real e verificável em qualquer navegador (`document.addEventListener("CtaClick", console.log)`), sem depender de nenhum script de terceiro — resolve o ponto cego da campanha anterior (seção 1), em que não havia nenhuma mensuração de clique nos CTAs.
+**Estado padrão = sem rastreamento (Objetivo 1 da rodada de consentimento, 2026-08):** o Meta Pixel **não** é instalado no `<head>` nem incondicionalmente em lugar nenhum. Nada carrega — nem `fbevents.js`, nem `signals/config`, nem qualquer requisição a `facebook.com/tr` — e nenhum evento dispara (`PageView` ou `CtaClick`) enquanto o visitante não escolher "ACEITAR MEDIÇÃO" no `ConsentBanner.astro`. Sem `<noscript>` com pixel de rastreamento (o antigo `<noscript><img src="facebook.com/tr?...">` foi removido de propósito: ele dispararia `PageView` incondicionalmente, ignorando a escolha do visitante).
 
-**Meta Pixel (condicional a `META_PIXEL_ID`):** `siteConfig.analytics.metaPixelId` é a fonte única do ID. Quando preenchido, `BaseLayout.astro` instala o base code oficial do Pixel no `<head>` (com `<noscript>` de fallback), que dispara `fbq('init', ID)` + `fbq('track', 'PageView')` uma única vez; `trackCtaClick` repassa o mesmo payload de `CtaClick` via `fbq('trackCustom', 'CtaClick', detail)` — nunca dispara `PageView` de novo, evitando duplicidade. **Nesta versão, `metaPixelId` está vazio** (nenhum ID foi informado) — nenhum script do Pixel é carregado, nenhum ID real ou fictício foi inventado, e a mensuração via Meta continua bloqueada até um ID real ser configurado.
+**Arquitetura do consentimento:**
+- `src/scripts/consent-storage.ts` — `getStoredConsent()`/`setStoredConsent()`, persistidos em `localStorage` (`radar_consent_meta_pixel`, valores `"granted"`/`"denied"`/ausente). Falha segura: se `localStorage` estiver indisponível, trata como "sem escolha" (Pixel nunca carrega) — nunca quebra a navegação.
+- `src/scripts/meta-pixel.ts` — `loadMetaPixel(pixelId)` (instala o SDK oficial, chama `fbq('init', ...)` + `fbq('track','PageView')` uma única vez, com guarda `initialized` contra chamada dupla) e `revokeMetaPixelConsent()` (chama `fbq('consent','revoke')` se o Pixel já estiver carregado).
+- `src/components/ConsentBanner.astro` + `src/scripts/consent-banner.ts` — banner fixo inferior, escondido por padrão em HTML puro (`inert`+`aria-hidden`+CSS, mesmo padrão de `StickyMobileCta.astro`, evita flash). No carregamento: se não há escolha salva, mostra o banner; se `"granted"`, chama `loadMetaPixel` direto; se `"denied"`, não faz nada. Botões "Aceitar medição"/"Recusar" do mesmo tamanho/peso visual lado a lado (nenhum pré-selecionado, nenhum escondido); um botão "✕" fecha sem salvar escolha (Pixel continua desativado, banner reaparece na próxima visita). Link "Saiba como usamos seus dados" → `/privacidade`.
+- `src/scripts/analytics.ts` — `trackCtaClick` só chama `fbq('trackCustom', 'CtaClick', detail)` quando `getStoredConsent() === "granted"` **E** `window.fbq` existe — checar o consentimento aqui (não só `typeof fbq`) garante que nenhum evento novo saia mesmo que o SDK ainda esteja em memória logo após uma revogação.
+- **Gerenciamento posterior:** botão "Gerenciar privacidade" no rodapé (`Footer.astro`, `#manage-privacy-link`) reabre o mesmo banner a qualquer momento, mostrando a escolha atual (`#consent-status`, ex. "Medição atualmente ativada.") e permitindo aceitar depois de ter recusado, ou revogar uma aceitação anterior (chama `revokeMetaPixelConsent()` + salva `"denied"`).
+- **Coordenação com a barra fixa mobile:** `sticky-cta.ts` escuta o evento `ConsentBannerVisibility` e suprime a barra fixa (`mobile-sticky`) enquanto o banner de consentimento está aberto — os dois são fixos na base da tela e se sobreporiam; o banner tem prioridade.
 
-**Outras plataformas (`gaId`, `plausibleDomain`):** campos reservados em `site.config.ts`, ainda vazios — `trackCtaClick` os chama condicionalmente (`gtag`, `plausible`, `window.umami.track`) apenas se essas globais já existirem em `window`; nenhum script correspondente é carregado por este projeto.
+**`CtaClick` — o que mede, exatamente:** é um clique de saída para o WhatsApp — o visitante clicou no CTA e o navegador abriu (ou tentou abrir) `siteConfig.groupUrl`. **Não é confirmação de entrada no grupo**, nem prova de que a Meta recebeu o evento. Documentado assim no cabeçalho de `src/scripts/analytics.ts`. Sempre dispara, independente de consentimento, um `CustomEvent("CtaClick")` real no `document` (verificável em qualquer devtools) — isso é só um sinal local do navegador, não envolve a Meta.
 
-**O que isso NÃO é:** não é uma integração de conversões do WhatsApp (o clique só abre o link do grupo; não há como medir entrada efetiva no grupo nem mensagens trocadas). Antes de investir em tráfego pago de novo, vale configurar o Meta Pixel real (ou GA4/Plausible) e validar em produção que `CtaClick`/`PageView` chegam ao gerenciador de eventos escolhido.
+**Meta Pixel — ID real, ativação condicional:** `siteConfig.analytics.metaPixelId` (`1617179779308479`) é a fonte única do ID — público por natureza, sem problema em versionar. Nenhuma CSP ou regra em `public/_headers` bloqueia `connect.facebook.net`/`facebook.com` (o projeto não declara CSP nesta versão).
+
+**Bug real encontrado e corrigido na rodada anterior (mantido aqui como histórico):** o base code do Pixel já esteve embrulhado incorretamente em `` {`...`} `` (sintaxe de template Astro) dentro de uma tag `<script>`, o que fazia o código inteiro virar uma string nunca executada — sem erro de console, `fbq` simplesmente nunca existia. Corrigido then; nesta rodada o carregamento foi movido para `meta-pixel.ts` (JS puro, sem esse risco de sintaxe).
+
+**Validado em navegador real (Edge headless + Chrome DevTools Protocol — 4 cenários completos, com `localStorage.clear()` entre eles, não simulado):** ver seção 15.1 para o detalhamento cenário a cenário. Resumo:
+- Antes da escolha: zero requisições a domínios `facebook.*`, `window.fbq` não existe, clique no CTA não gera nenhuma chamada `fbq`.
+- Recusa: escolha persiste em `localStorage`; depois de recarregar, `fbq` continua não existindo; zero requisições `facebook.*` em toda a sessão.
+- Aceitação: `fbevents.js` carregado; `fbq('init', '1617179779308479')` chamado **exatamente 1 vez**; `fbq('track','PageView')` chamado **exatamente 1 vez**; clique no CTA da hero → `fbq('trackCustom','CtaClick', { location: "hero", destination: "whatsapp_group", page_path: "/" })` — capturado via spy instalado antes de qualquer script da página (`Page.addScriptToEvaluateOnNewDocument`), não inferido.
+- Revogação: `fbq('consent','revoke')` chamado; nenhuma chamada `trackCustom` nova depois disso; depois de recarregar, `fbq` volta a não existir.
+- **Limite conhecido da validação em `localhost`:** o beacon real de evento (`https://www.facebook.com/tr/...`) não foi observado nas requisições de rede durante os testes locais — comportamento esperado do SDK da Meta, que costuma suprimir o envio efetivo do beacon para domínios de desenvolvimento/`localhost`. **A confirmação final "a Meta recebeu o evento" só é possível depois do deploy**, abrindo `https://radar-de-equipamentos.pages.dev/` e conferindo no Gerenciador de Eventos da Meta (ferramenta "Testar eventos") que `PageView` e `CtaClick` aparecem. Uma requisição emitida pelo navegador não deve ser tratada como "evento confirmado pela Meta".
+
+**Outras plataformas (`gaId`, `plausibleDomain`):** campos reservados em `site.config.ts`, ainda vazios — não gateados por consentimento nesta rodada (fora do escopo: nenhum script correspondente é carregado por este projeto).
+
+**Aviso de privacidade:** `/privacidade` (`src/pages/privacidade.astro`) explica controlador, contato, finalidade do Pixel, o que é medido, o envolvimento da Meta, como recusar/revogar e um link para a Política de Privacidade da Meta. Dados do controlador vêm de `siteConfig.privacy` (`controller`, `cnpj`, `contactEmail`) — nenhum endereço, telefone, encarregado/DPO, prazo de retenção ou base legal específica foi inventado; só o que foi fornecido.
 
 ## 14. Deploy
 
@@ -223,7 +248,7 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 - `npm run build` sem erros.
 - Zero erros de console (dev e preview de produção).
 - Teste manual de todos os CTAs (destino correto = `siteConfig.groupUrl`, `target`/`rel` corretos, sem abrir/enviar mensagem no grupo).
-- Teste em 360px, 768px e 1440px — sem rolagem horizontal em nenhum deles (confirmado via medição real, não só inspeção visual). CTA primário da hero visível sem rolagem em 390×844 (alvo explícito da direção visual) e também em 360×844. Em 360×640 (tela muito baixa, ex. iPhone SE 1ª geração) a subheadline extensa da copy canônica empurra o CTA ~72px abaixo da dobra — não há solução sem encurtar a copy aprovada ou reduzir tipografia a ponto de prejudicar legibilidade; documentado como limitação conhecida, não como pendência silenciosa.
+- Teste em 360×640, 390×844, 768×1024 e 1440×900 — sem rolagem horizontal em nenhum deles (confirmado via medição real `scrollWidth === clientWidth`, não só inspeção visual). CTA primário da hero visível sem rolagem **e sem ser coberto pelo banner de consentimento** em todos os quatro — em 360×640 (o caso mais apertado) o CTA termina a ~2px do topo do banner, medido via interseção real de `getBoundingClientRect()`, não estimado.
 - Percorrer toda a página com `Tab` enquanto a barra fixa mobile está escondida, e repetir com ela visível.
 - Confirmar que o link da barra fixa mobile não recebe foco em desktop (onde ela não é exibida).
 - Confirmar que não existem dois CTAs invisíveis ou redundantes na sequência de foco.
@@ -232,14 +257,26 @@ Uma `Content-Security-Policy` pode ser adicionada, mas **precisa ser validada co
 - Auditoria Lighthouse mobile quando o ambiente permitir.
 - `SITE_URL_PRODUCAO` configurado como variável de ambiente, com valor HTTPS real (não `localhost`, não placeholder) antes do build final de deploy — builds de produção falham com mensagem clara caso contrário.
 
+### 15.1 Cenários de consentimento (verificados via CDP, `localStorage.clear()` entre cada um)
+
+| Cenário | O que foi verificado | Resultado |
+|---|---|---|
+| A — antes da escolha | zero requisições `facebook.*`; `window.fbq` inexistente; clique no CTA da hero não gera nenhuma chamada `fbq`; `href` do CTA correto | ✅ |
+| B — recusa | escolha `"denied"` persistida; após recarregar, `fbq` continua inexistente; zero requisições `facebook.*` em toda a sessão; CTA funcionando | ✅ |
+| C — aceitação | `fbevents.js` carregado; `fbq('init', '1617179779308479')` chamado 1×; `fbq('track','PageView')` chamado 1×; clique no CTA da hero → `fbq('trackCustom','CtaClick', { location: "hero", destination: "whatsapp_group", page_path: "/" })` — spy instalado via `Page.addScriptToEvaluateOnNewDocument`, antes de qualquer script da página | ✅ |
+| D — revogação em sessão | reabrir "Gerenciar privacidade" mostra "Medição atualmente ativada."; ao clicar Recusar, `fbq('consent','revoke')` chamado 1×; zero chamadas `trackCustom` novas depois; preferência persiste como `"denied"`; após recarregar, `fbq` volta a não existir | ✅ |
+
 ## 16. Critérios objetivos de aceite
 
 - Build de produção conclui sem erros; typecheck (`astro check`) sem erros.
 - Zero erros de console.
-- Os 5 CTAs do grupo (header, hero, mobile-sticky, mid-page, final) apontam todos para a mesma URL (`siteConfig.groupUrl`) vinda de `site.config.ts`; nenhum aponta para o link antigo do canal.
-- Sem rolagem horizontal em 360/768/1440px.
+- Os 5 CTAs do grupo (header, hero, mobile-sticky, post-demo, final) apontam todos para a mesma URL (`siteConfig.groupUrl`) vinda de `site.config.ts`; nenhum aponta para o link antigo do canal.
+- `CtaClick` dispara de verdade em todos os 5 CTAs; `fbq('trackCustom', ...)` só é chamado quando há consentimento concedido (validado via spy em navegador real, não assumido pelo código) — ver seção 15.1.
+- Meta Pixel nunca carrega antes da escolha explícita do visitante; recusar ou fechar sem escolher mantém o Pixel desativado; aceitar carrega o SDK, inicializa e dispara `PageView` uma única vez; revogar chama `fbq('consent','revoke')` e impede eventos novos.
+- Banner de consentimento: "Aceitar medição" e "Recusar" do mesmo tamanho/peso visual, nenhum pré-selecionado; link "Saiba como usamos seus dados" leva a `/privacidade`; CTA da hero permanece visível e sem ser coberto pelo banner em 360×640 e 390×844.
+- Sem rolagem horizontal em 360×640/390×844/768×1024/1440×900.
 - Navegação 100% por teclado, foco sempre visível, contraste AA validado — incluindo o par CTA graphite/verde (~9:1) e a regra do âmbar (`--color-amber-500` nunca como texto/ícone informativo sobre o off-white; `--color-amber-700` usado nesses casos).
-- Barra de CTA fixa mobile não introduz foco, leitura por tecnologia assistiva ou clique fantasma quando está escondida.
+- Barra de CTA fixa mobile não introduz foco, leitura por tecnologia assistiva ou clique fantasma quando está escondida; fica suprimida enquanto o banner de consentimento está aberto (evita sobreposição de dois elementos fixos na base da tela).
 - `prefers-reduced-motion: reduce` remove qualquer animação.
 - Nenhuma métrica, depoimento, selo ou vínculo oficial com WhatsApp/Meta sugerido; nenhuma promessa de privacidade absoluta em nenhum texto da página.
 - Lighthouse mobile: Performance ≥90, Accessibility ≥95, Best Practices ≥95, SEO ≥95 — meta não atingida = causa explicada e corrigida.

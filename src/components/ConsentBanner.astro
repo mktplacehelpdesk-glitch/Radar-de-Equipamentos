@@ -1,0 +1,211 @@
+---
+---
+
+{/*
+  Estado escondido é o padrão em HTML puro, antes de qualquer JavaScript —
+  mesmo padrão de StickyMobileCta.astro. `inert` + `aria-hidden` tiram o
+  banner da sequência de foco e da árvore de acessibilidade enquanto
+  escondido; `visibility`/`pointer-events` (CSS) garantem que também não
+  recebe clique. src/scripts/consent-banner.ts decide, no carregamento, se
+  mostra (sem escolha salva ainda) ou mantém escondido (escolha já salva) —
+  e reabre ao clicar em "Gerenciar privacidade" no rodapé.
+*/}
+<div id="consent-banner" class="consent-banner" inert aria-hidden="true" role="region" aria-label="Preferências de privacidade e medição">
+  <div class="container consent-banner__inner">
+    <button type="button" id="consent-close" class="consent-banner__close" aria-label="Fechar aviso sem escolher">
+      ✕
+    </button>
+
+    <p id="consent-status" class="consent-banner__status" hidden></p>
+
+    <p class="consent-banner__text">
+      Usamos o Meta Pixel para medir visitas e cliques e melhorar nossos anúncios. Ele só será ativado se você
+      aceitar. Você pode recusar e continuar usando o site normalmente.{" "}
+      <a href="/privacidade" class="consent-banner__link">Saiba como usamos seus dados</a>
+    </p>
+
+    <div class="consent-banner__actions">
+      <button type="button" id="consent-accept" class="consent-banner__button consent-banner__button--accept">
+        Aceitar medição
+      </button>
+      <button type="button" id="consent-reject" class="consent-banner__button consent-banner__button--reject">
+        Recusar
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .consent-banner {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 60;
+    background: var(--color-offwhite-50);
+    border-top: 1px solid var(--color-hairline);
+    box-shadow: 0 -2px 12px rgba(20, 23, 26, 0.08);
+    padding-block: var(--space-2);
+    visibility: hidden;
+    pointer-events: none;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .consent-banner.is-visible {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .consent-banner {
+      transform: translateY(100%);
+      transition: transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .consent-banner.is-visible {
+      transform: translateY(0);
+    }
+  }
+
+  .consent-banner__inner {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    max-width: 40rem;
+    padding-right: var(--space-8);
+  }
+
+  .consent-banner__close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1.75rem;
+    height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: 1px solid var(--color-hairline);
+    border-radius: var(--radius-sm);
+    color: var(--color-neutral-600);
+    font-size: var(--text-sm);
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .consent-banner__status {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-amber-700);
+  }
+
+  .consent-banner__text {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    color: var(--color-neutral-800);
+  }
+
+  .consent-banner__link {
+    display: inline;
+    color: var(--color-graphite-900);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    white-space: nowrap;
+  }
+
+  .consent-banner__actions {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .consent-banner__button {
+    flex: 1;
+    min-height: 40px;
+    padding-inline: var(--space-4);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  /* Telas muito baixas: banner mais compacto (texto e botões menores, mas
+     ainda dentro do tamanho de alvo de toque acessível) — junto da hero
+     mais enxuta nesse mesmo breakpoint (ver index.astro), garante que o
+     CTA da hero não fique coberto pelo banner em 360×640. */
+  @media (max-height: 700px) {
+    .consent-banner {
+      padding-block: 0.25rem;
+    }
+
+    .consent-banner__inner {
+      gap: 0.25rem;
+      padding-right: var(--space-6);
+    }
+
+    .consent-banner__text {
+      font-size: 0.75rem;
+      line-height: 1.2;
+    }
+
+    .consent-banner__button {
+      min-height: 32px;
+    }
+
+    .consent-banner__close {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .consent-banner__button {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+  }
+
+  .consent-banner__button--accept {
+    background: var(--color-graphite-900);
+    color: var(--color-offwhite-50);
+    border: 1.5px solid var(--color-graphite-900);
+  }
+
+  .consent-banner__button--accept:hover {
+    background: var(--color-neutral-800);
+  }
+
+  .consent-banner__button--reject {
+    background: transparent;
+    color: var(--color-graphite-900);
+    border: 1.5px solid var(--color-graphite-900);
+  }
+
+  .consent-banner__button--reject:hover {
+    background: color-mix(in srgb, var(--color-graphite-900) 8%, transparent);
+  }
+
+  @media (min-width: 40rem) {
+    .consent-banner__inner {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      max-width: none;
+    }
+
+    .consent-banner__status {
+      grid-column: 1 / -1;
+    }
+
+    .consent-banner__actions {
+      width: auto;
+    }
+
+    .consent-banner__button {
+      flex: initial;
+      min-width: 9rem;
+    }
+  }
+</style>

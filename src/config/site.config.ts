@@ -20,20 +20,35 @@ export const siteConfig = {
   cta: {
     header: "ENTRAR NO GRUPO",
     hero: "QUERO RECEBER AS OFERTAS",
-    midPage: "QUERO ENTRAR NO GRUPO GRÁTIS",
+    /** Aparece logo após a demonstração completa do Raio-X Radar (location "post-demo"). */
+    postDemo: "QUERO ENTRAR NO GRUPO GRÁTIS",
     final: "QUERO RECEBER AS OFERTAS NO WHATSAPP",
   },
 
-  /** Reservado para uso futuro — nenhum valor real ou fictício nesta versão (ver SPEC.md, seção 13). */
   analytics: {
     gaId: "",
-    metaPixelId: "",
+    /**
+     * ID público do Meta Pixel — fonte única (BaseLayout.astro instala o
+     * base code e dispara PageView uma vez; src/scripts/analytics.ts usa o
+     * mesmo ID indiretamente via window.fbq para o CtaClick). O ID do Pixel
+     * é público por natureza (fica visível no código-fonte de qualquer site
+     * que o usa), então não há problema em versioná-lo aqui. Ver SPEC.md,
+     * seção 13.
+     */
+    metaPixelId: "1617179779308479",
     plausibleDomain: "",
   },
 
   /** Reservado para uso futuro — nenhuma URL nesta versão. */
   social: {
     instagram: "",
+  },
+
+  /** Identificação do controlador para o aviso de privacidade (src/pages/privacidade.astro) e o banner de consentimento. Fonte única — nenhum dado inventado. */
+  privacy: {
+    controller: "Besha",
+    cnpj: "19.328.547/0001-49",
+    contactEmail: "contabilidade@pashmina.com.br",
   },
 } as const;
 

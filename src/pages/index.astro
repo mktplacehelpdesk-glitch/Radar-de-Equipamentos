@@ -64,9 +64,8 @@ const paraQuemNaoE = [
         <p class="eyebrow">Grupo gratuito no WhatsApp para quem toca obra</p>
         <h1>Pare de perder tempo caçando equipamento — e dinheiro comprando o modelo errado.</h1>
         <p class="hero__subheadline">
-          Entre no Radar e receba ofertas selecionadas de mini gruas, guinchos, andaimes elétricos, ferramentas e
-          outros equipamentos de obra. Antes do link, você vê onde faz sentido usar, o que precisa conferir e qual
-          detalhe pode transformar uma "oferta" em dor de cabeça.
+          Receba ofertas selecionadas de mini gruas, guinchos, ferramentas e outros equipamentos de obra — com
+          aplicação, alertas e o que conferir antes de abrir o link.
         </p>
 
         <ul class="hero__provas">
@@ -148,6 +147,9 @@ const paraQuemNaoE = [
     <div class="container">
       <h2 class="prose-width">Veja como uma oferta chega no grupo.</h2>
       <GroupPreview variant="full" />
+      <div class="demonstracao__cta">
+        <CtaButton location="post-demo" label={siteConfig.cta.postDemo} />
+      </div>
     </div>
   </section>
 
@@ -215,7 +217,6 @@ const paraQuemNaoE = [
         Alguns links podem gerar comissão ao Radar, sem alterar o preço para o comprador — quando isso acontecer, o
         conteúdo é identificado.
       </p>
-      <CtaButton location="mid-page" label={siteConfig.cta.midPage} />
     </div>
   </section>
 
@@ -259,6 +260,25 @@ const paraQuemNaoE = [
   @media (min-width: 48rem) {
     .hero {
       padding-block: var(--space-12) var(--space-16);
+    }
+  }
+
+  /* Telas muito baixas (ex. 360×640): junto de .hero__provas escondido e do
+     banner de consentimento compacto (ver ConsentBanner.astro), reduz
+     ainda mais o espaço vertical da hero para o CTA não ficar coberto. */
+  @media (max-height: 700px) {
+    .hero {
+      padding-block: var(--space-1) var(--space-6);
+    }
+
+    .hero__text > * + * {
+      margin-top: var(--space-2);
+    }
+
+    /* Eyebrow quebra em 2 linhas em 360px de largura no tamanho padrão —
+       menor aqui evita isso e recupera ~1 linha de altura. */
+    .hero__text .eyebrow {
+      font-size: 0.75rem;
     }
   }
 
@@ -348,6 +368,17 @@ const paraQuemNaoE = [
     border-radius: 1px;
   }
 
+  /* Telas muito baixas (altura ≤700px, ex. 360×640): as 3 provas rápidas
+     somem para priorizar CTA + microcopy visíveis sem rolagem — o mesmo
+     conteúdo continua disponível mais abaixo (seção "O que passa a
+     aparecer no seu WhatsApp" cobre o mesmo terreno). Não depende de
+     largura, só de altura, então não interfere em nenhum outro breakpoint. */
+  @media (max-height: 700px) {
+    .hero__provas {
+      display: none;
+    }
+  }
+
   .hero__cta-row {
     display: flex;
     flex-direction: column;
@@ -403,6 +434,10 @@ const paraQuemNaoE = [
      demonstração", sem cor nova. */
   .section--proof {
     background: color-mix(in srgb, var(--color-offwhite-50) 60%, white);
+  }
+
+  .demonstracao__cta {
+    margin-top: var(--space-6);
   }
 
   /* Agitação */
@@ -555,11 +590,6 @@ const paraQuemNaoE = [
   .audience-icon--yes {
     color: var(--color-whatsapp-green-dark);
     border-color: currentColor;
-  }
-
-  /* Anti-spam */
-  #anti-spam .cta-button {
-    margin-top: var(--space-2);
   }
 
   /* FAQ */

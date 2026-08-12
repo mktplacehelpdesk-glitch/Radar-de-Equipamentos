@@ -1,0 +1,148 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../config/site.config";
+
+const { controller, cnpj, contactEmail } = siteConfig.privacy;
+---
+
+<BaseLayout
+  title="Aviso de privacidade | Radar de Equipamentos"
+  description="Como o Radar de Equipamentos usa o Meta Pixel, o que é medido e como você pode recusar ou revogar a qualquer momento."
+>
+  <section class="section">
+    <div class="container prose-width">
+      <p class="eyebrow">Aviso de privacidade</p>
+      <h1>Como usamos o Meta Pixel nesta página</h1>
+
+      <div class="privacy-content">
+        <section>
+          <h2>Quem é o controlador</h2>
+          <p>
+            {controller} (CNPJ {cnpj}) é o controlador responsável por esta landing page e pela decisão de usar o
+            Meta Pixel nela.
+          </p>
+        </section>
+
+        <section>
+          <h2>Contato de privacidade</h2>
+          <p>
+            Para dúvidas ou para exercer direitos relacionados aos seus dados, escreva para{" "}
+            <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2>Para que serve o Meta Pixel aqui</h2>
+          <p>
+            O Meta Pixel é uma ferramenta de mensuração e publicidade da Meta. Quando ativado (só depois da sua
+            escolha explícita), ele nos ajuda a entender quantas pessoas visitam esta página e quantas clicam no
+            botão que leva ao grupo do WhatsApp — informação usada para avaliar e melhorar nossos anúncios.
+          </p>
+        </section>
+
+        <section>
+          <h2>O que é medido, exatamente</h2>
+          <p>Dois eventos, e somente esses:</p>
+          <ul>
+            <li><strong>PageView</strong> — que esta página foi acessada.</li>
+            <li>
+              <strong>CtaClick</strong> — que você clicou em um dos botões que abrem o WhatsApp, registrando de qual
+              parte da página veio o clique.
+            </li>
+          </ul>
+          <p>
+            <strong>Importante:</strong> <code>CtaClick</code> mede apenas que o botão foi clicado e que o navegador
+            tentou abrir o link do grupo. Ele <strong>não comprova</strong> que você entrou no grupo, nem o que
+            aconteceu depois de o WhatsApp abrir — isso acontece fora do nosso alcance de medição, em outro
+            aplicativo.
+          </p>
+        </section>
+
+        <section>
+          <h2>Envolvimento da Meta</h2>
+          <p>
+            Quando o Meta Pixel está ativado, o navegador troca dados diretamente com servidores da Meta (dona do
+            Facebook, Instagram e WhatsApp) para registrar esses eventos. Esse tratamento pode envolver
+            identificadores associados ao seu navegador ou dispositivo, conforme as próprias práticas da Meta — não
+            temos acesso a esses identificadores nem os armazenamos em nossos sistemas.
+          </p>
+        </section>
+
+        <section>
+          <h2>Sua escolha</h2>
+          <p>
+            O Meta Pixel só carrega e só mede alguma coisa depois de você clicar em "Aceitar medição" no aviso
+            exibido nesta página. Se você recusar, ou simplesmente fechar o aviso sem escolher, nada é carregado e
+            nada é enviado — o site funciona normalmente do mesmo jeito, incluindo os botões que levam ao WhatsApp.
+          </p>
+          <p>
+            Você pode mudar de ideia a qualquer momento — aceitar depois de ter recusado, ou revogar uma aceitação
+            anterior — usando o link <strong>"Gerenciar privacidade"</strong> no rodapé desta página.
+          </p>
+        </section>
+
+        <section>
+          <h2>Saiba mais sobre a Meta</h2>
+          <p>
+            Para entender como a Meta trata dados de forma geral (fora do que está descrito aqui), consulte a{" "}
+            <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">
+              Política de Privacidade da Meta
+            </a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .section {
+    padding-block: var(--space-12);
+  }
+
+  h1 {
+    margin-top: var(--space-2);
+    margin-bottom: var(--space-8);
+  }
+
+  .privacy-content {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .privacy-content h2 {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .privacy-content p {
+    color: var(--color-neutral-800);
+    line-height: 1.6;
+  }
+
+  .privacy-content p + p {
+    margin-top: var(--space-3);
+  }
+
+  .privacy-content ul {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-3);
+    padding-left: var(--space-6);
+    list-style: disc;
+  }
+
+  .privacy-content a {
+    color: var(--color-graphite-900);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .privacy-content code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--color-hairline);
+    padding: 0.1em 0.35em;
+    border-radius: var(--radius-sm);
+  }
+</style>

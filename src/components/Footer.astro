@@ -16,6 +16,10 @@ import { siteConfig } from "../config/site.config";
       Especificações devem ser confirmadas no anúncio, manual ou diretamente com o fabricante. O conteúdo é
       informativo e não substitui orientação técnica profissional quando necessária.
     </p>
+    <p class="site-footer__links">
+      <a href="/privacidade">Aviso de privacidade</a>
+      <button type="button" id="manage-privacy-link" class="site-footer__link-button">Gerenciar privacidade</button>
+    </p>
     <p class="site-footer__copyright">© 2026 {siteConfig.name}.</p>
   </div>
 </footer>
@@ -41,5 +45,28 @@ import { siteConfig } from "../config/site.config";
   .site-footer__copyright {
     color: var(--color-graphite-900);
     font-weight: 500;
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .site-footer__links a,
+  .site-footer__link-button {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-graphite-900);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .site-footer__link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-sans);
+    cursor: pointer;
   }
 </style>

@@ -16,13 +16,20 @@ html {
   }
 }
 
-html,
+html {
+  max-width: 100%;
+}
+
+/* overflow-x só em body (não em html): quando os dois têm overflow não-visible,
+   o navegador cria dois scroll containers aninhados em vez de propagar o
+   overflow do body para o viewport — isso quebra `position: sticky` (ver
+   Header.astro) porque o elemento sticky passa a colar no scroll container
+   errado. Com overflow-x só no body, a propagação HTML/body para o viewport
+   continua funcionando e sticky funciona normalmente, sem perder a proteção
+   contra rolagem horizontal. */
 body {
   max-width: 100%;
   overflow-x: hidden;
-}
-
-body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--text-base);

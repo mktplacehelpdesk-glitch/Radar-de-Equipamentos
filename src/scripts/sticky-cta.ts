@@ -4,6 +4,11 @@
  * (SPEC.md, seções 3 e 10). O estado escondido por padrão já está no HTML
  * (inert + aria-hidden + CSS) antes deste script rodar — aqui só
  * sincronizamos os quatro bloqueios juntos ao alternar de estado.
+ *
+ * Também fica suprimida enquanto o banner de consentimento
+ * (ConsentBanner.astro) está aberto — os dois são fixos na base da tela e
+ * se sobreporiam; o banner tem prioridade, e a barra volta a aparecer
+ * (se a rolagem ainda pedir) assim que ele fecha.
  */
 export function initStickyMobileCta(): void {
   const bar = document.getElementById("sticky-mobile-cta");
@@ -26,12 +31,18 @@ export function initStickyMobileCta(): void {
 
   let heroCtaVisible = true;
   let finalCtaVisible = false;
+  let consentBannerOpen = document.body.classList.contains("consent-banner-open");
 
   function sync() {
-    const shouldShow = !heroCtaVisible && !finalCtaVisible;
+    const shouldShow = !heroCtaVisible && !finalCtaVisible && !consentBannerOpen;
     if (shouldShow) show();
     else hide();
   }
+
+  document.addEventListener("ConsentBannerVisibility", (event) => {
+    consentBannerOpen = (event as CustomEvent<{ open: boolean }>).detail.open;
+    sync();
+  });
 
   const heroObserver = new IntersectionObserver(([entry]) => {
     heroCtaVisible = entry.isIntersecting;

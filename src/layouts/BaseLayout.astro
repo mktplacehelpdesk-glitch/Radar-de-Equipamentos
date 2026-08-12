@@ -4,6 +4,7 @@ import { siteConfig } from "../config/site.config";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import StickyMobileCta from "../components/StickyMobileCta.astro";
+import ConsentBanner from "../components/ConsentBanner.astro";
 
 interface Props {
   title?: string;
@@ -14,15 +15,14 @@ const DEFAULT_TITLE = "Radar de Ofertas | Equipamentos de obra no WhatsApp";
 const DEFAULT_DESCRIPTION =
   "Receba ofertas selecionadas de mini gruas, guinchos, ferramentas e equipamentos de obra, com aplicação e alertas antes do link. Grupo gratuito no WhatsApp.";
 
-const metaPixelId = siteConfig.analytics.metaPixelId;
-
 const { title = DEFAULT_TITLE, description = DEFAULT_DESCRIPTION } = Astro.props;
 
 // Astro.site vem de SITE_URL_PRODUCAO (ver astro.config.mjs) — undefined em
 // dev local sem a variável configurada. Canonical/OG só existem quando há
 // uma URL de produção real; nada de placeholder.
 const canonicalURL = Astro.site ? new URL(Astro.url.pathname, Astro.site) : null;
-const ogImageURL = Astro.site ? new URL("/og-image.png", Astro.site).toString() : "/og-image.png";
+const OG_IMAGE_PATH = "/og-radar-ofertas-grupo-v2.png";
+const ogImageURL = Astro.site ? new URL(OG_IMAGE_PATH, Astro.site).toString() : OG_IMAGE_PATH;
 
 const organizationJsonLd = Astro.site
   ? {
@@ -76,8 +76,12 @@ const websiteJsonLd = Astro.site
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
     {canonicalURL && <meta property="og:url" content={canonicalURL} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImageURL} />
 
     {
       organizationJsonLd && (
@@ -92,40 +96,16 @@ const websiteJsonLd = Astro.site
 
     {
       /*
-        Meta Pixel: só instalado quando `siteConfig.analytics.metaPixelId`
-        vem preenchido de verdade — nesta versão está vazio (META_PIXEL_ID
-        não foi informado), então nenhum script de terceiro é carregado e
-        nenhuma medição real acontece ainda. Base code dispara `PageView`
-        uma única vez aqui; `CtaClick` é disparado à parte, via
-        `fbq('trackCustom', ...)` em src/scripts/analytics.ts — nunca os
-        dois juntos, para não duplicar PageView.
+        Meta Pixel: NÃO é instalado aqui no <head>, nem incondicionalmente.
+        Estado padrão = sem rastreamento algum (nada de fbevents.js, nada
+        de signals/config, nada de PageView) até o visitante clicar em
+        "ACEITAR MEDIÇÃO" no ConsentBanner — ver src/scripts/meta-pixel.ts
+        (carregador) e src/scripts/consent-banner.ts (decide quando
+        chamar). Sem fallback <noscript> com pixel de rastreamento: um
+        <noscript> desse tipo dispararia PageView incondicionalmente,
+        ignorando a escolha do visitante — por isso foi removido.
+        `siteConfig.analytics.metaPixelId` continua a fonte única do ID.
       */
-    }
-    {
-      metaPixelId && (
-        <>
-          <script type="text/javascript" is:inline define:vars={{ pixelId: metaPixelId }}>
-            {`!function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', pixelId);
-            fbq('track', 'PageView');`}
-          </script>
-          <noscript>
-            <img
-              height="1"
-              width="1"
-              style="display:none"
-              src={`https://www.facebook.com/tr?id=${metaPixelId}&ev=PageView&noscript=1`}
-            />
-          </noscript>
-        </>
-      )
     }
   </head>
   <body>
@@ -139,11 +119,14 @@ const websiteJsonLd = Astro.site
 
     <Footer />
     <StickyMobileCta />
+    <ConsentBanner />
 
     <script>
       import { initCtaTracking } from "../scripts/analytics";
       import { initStickyMobileCta } from "../scripts/sticky-cta";
+      import { initConsentBanner } from "../scripts/consent-banner";
 
+      initConsentBanner();
       initCtaTracking();
       initStickyMobileCta();
     </script>

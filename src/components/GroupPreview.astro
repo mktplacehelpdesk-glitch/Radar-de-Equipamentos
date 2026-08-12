@@ -26,18 +26,20 @@ const olhoVivo = [
 
 <figure id={id} class:list={["group-preview", `group-preview--${variant}`, className]}>
   <div class="group-preview__bubble">
-    <span class="tag">Achado no Radar</span>
-    {/* Não é <h3>: o card é um mock de publicação, não estrutura da página — usá-lo como heading pularia
-       de h1 (hero) direto para h3 quando a variante "teaser" aparece antes de qualquer h2. */}
-    <p class="group-preview__title">Mini grua elétrica</p>
-    <p class="group-preview__achado">
-      O anúncio analisado informa capacidade de até 1.000 kg, alimentação 220 V e cabo de aço de 30 metros.
-    </p>
+    <div class="group-preview__intro">
+      <span class="tag">Achado no Radar</span>
+      {/* Não é <h3>: o card é um mock de publicação, não estrutura da página — usá-lo como heading pularia
+         de h1 (hero) direto para h3 quando a variante "teaser" aparece antes de qualquer h2. */}
+      <p class="group-preview__title">Mini grua elétrica</p>
+      <p class="group-preview__achado">
+        O anúncio analisado informa capacidade de até 1.000 kg, alimentação 220 V e cabo de aço de 30 metros.
+      </p>
+    </div>
 
     {
       variant === "full" && (
         <>
-          <div class="group-preview__block">
+          <div class="group-preview__block group-preview__block--why">
             <p class="group-preview__label">Por que entrou no Radar</p>
             <p>
               Pode ser uma alternativa compacta quando a movimentação vertical de materiais está tirando parte da
@@ -45,7 +47,7 @@ const olhoVivo = [
             </p>
           </div>
 
-          <div class="group-preview__block">
+          <div class="group-preview__block group-preview__block--olho">
             <p class="group-preview__label">Olho vivo antes da compra</p>
             <ul class="group-preview__list">
               {olhoVivo.map((item) => (
@@ -54,7 +56,7 @@ const olhoVivo = [
             </ul>
           </div>
 
-          <div class="group-preview__block">
+          <div class="group-preview__block group-preview__block--condicao">
             <p class="group-preview__label">Condição atual</p>
             <p>Confira preço, frete, estoque e especificações diretamente no anúncio.</p>
           </div>
@@ -97,6 +99,48 @@ const olhoVivo = [
 
   .group-preview--teaser .group-preview__bubble {
     padding: var(--space-4) var(--space-6);
+  }
+
+  /* Card completo (seção de demonstração): no desktop ganha mais largura e
+     reorganiza os blocos em duas colunas — olho vivo (o bloco mais alto, a
+     checklist) ocupa uma coluna inteira ao lado da introdução + por quê +
+     condição atual, em vez de empilhar tudo numa coluna estreita com uma
+     área vazia enorme ao lado. A ordem no DOM (e para leitor de tela)
+     continua a mesma; só a posição visual muda. */
+  @media (min-width: 48rem) {
+    .group-preview--full {
+      max-width: var(--max-content-width);
+    }
+
+    .group-preview--full .group-preview__bubble {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "intro olho"
+        "why   olho"
+        "condicao olho";
+      align-items: start;
+      column-gap: var(--space-8);
+    }
+
+    .group-preview--full .group-preview__intro {
+      grid-area: intro;
+    }
+
+    .group-preview--full .group-preview__block--why {
+      grid-area: why;
+    }
+
+    .group-preview--full .group-preview__block--olho {
+      grid-area: olho;
+      border-top: none;
+      border-left: 1px solid var(--color-hairline);
+      padding-top: 0;
+      padding-left: var(--space-8);
+    }
+
+    .group-preview--full .group-preview__block--condicao {
+      grid-area: condicao;
+    }
   }
 
   .group-preview__title {
